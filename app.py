@@ -16,16 +16,15 @@ from shared_config import (
     THEME_COLORS,
 )
 
-st.set_page_config(page_title="寻宠启事全场景版", layout="centered", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="寻宠启事全场景版", layout="centered", initial_sidebar_state="expanded")
 st.markdown(
     """
     <style>
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
-    header {visibility: hidden;}
+    #MainMenu {visibility: hidden !important;}
+    footer {visibility: hidden !important;}
     .stAppDeployButton {display: none !important;}
-    div[data-testid="stStatusWidget"] {display: none !important;}
-    #stDecoration {display: none !important;}
+    [data-testid="stToolbar"] {display: none !important;}
+    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); color: rgba(0,0,0,0); }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     </style>
     """,
