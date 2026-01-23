@@ -321,8 +321,10 @@ def render_poster(
         max_img_h = max(80, image_bottom_limit - photo_y)
         img_max_h = min(img_max_h, max_img_h)
 
-        has_features = bool(features.strip())
-        has_lost = bool(lost_info.strip())
+        features_text = clamp_text(features, 200)
+        lost_text = clamp_text(lost_info, 200)
+        has_features = bool(features_text.strip())
+        has_lost = bool(lost_text.strip())
         gap_after_phone = section_gap if (has_features or has_lost) else 0
         gap_between_blocks = section_gap if (has_features and has_lost) else 0
         reward_gap = section_gap
@@ -358,16 +360,13 @@ def render_poster(
         )
         available_lines = max(0, int((max_text_y - text_y - gap_between_blocks - reward_gap) / line_height))
 
-        features = clamp_text(features, 200)
-        lost_info = clamp_text(lost_info, 200)
-
         features_lines = (
-            wrap_text_chars(dummy_draw, f"特征：{features}", font_small, text_width)
+            wrap_text_chars(dummy_draw, f"特征：{features_text}", font_small, text_width)
             if has_features
             else []
         )
         lost_lines = (
-            wrap_text_chars(dummy_draw, f"走失：{lost_info}", font_small, text_width)
+            wrap_text_chars(dummy_draw, f"走失：{lost_text}", font_small, text_width)
             if has_lost
             else []
         )
