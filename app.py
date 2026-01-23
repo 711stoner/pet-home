@@ -27,6 +27,9 @@ st.markdown(
     [data-testid="stHeader"] { background-color: rgba(0,0,0,0); color: rgba(0,0,0,0); }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     [data-testid="stFileUploaderDropzone"] div div small { display: none !important; }
+    [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
+    [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }
+    [data-testid="stFileUploaderDropzone"] button::after { content: "选择文件"; font-size: 14px; }
     </style>
     """,
     unsafe_allow_html=True,
