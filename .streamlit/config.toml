@@ -1,0 +1,8 @@
+[server]
+# 允许跨域，修复手机端上传 403 报错
+enableCORS = false
+enableXsrfProtection = false
+
+[browser]
+# 减少统计请求，节省流量
+gatherUsageStats = false

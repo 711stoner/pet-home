@@ -1,0 +1,692 @@
+import gc
+import io
+import os
+import textwrap
+import time
+
+import streamlit as st
+from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
+
+from shared_config import (
+    APP_TITLE,
+    BAD_WORDS,
+    JPEG_QUALITY,
+    MAX_UPLOAD_MB,
+    SCENE_CONFIG,
+    THEME_COLORS,
+)
+
+st.set_page_config(page_title=APP_TITLE, layout="centered")
+st.markdown(
+    """
+    <style>
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FONT_PATH = os.path.join(BASE_DIR, "myfont.ttf")
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+
+
+def hex_to_rgb(hex_color):
+    return ImageColor.getrgb(hex_color)
+
+
+def lighten(color, amount=0.9):
+    return tuple(int(c + (255 - c) * amount) for c in color)
+
+
+def measure_text(draw, text, font):
+    bbox = draw.textbbox((0, 0), text, font=font)
+    return bbox[2] - bbox[0]
+
+
+def wrap_text(draw, text, font, max_width):
+    lines = []
+    current = ""
+    for ch in text:
+        test = current + ch
+        if measure_text(draw, test, font) > max_width and current:
+            lines.append(current)
+            current = ch
+        else:
+            current = test
+    if current:
+        lines.append(current)
+    return lines
+
+
+def wrap_text_chars(draw, text, font, max_width):
+    if not text:
+        return []
+    sample_width = measure_text(draw, "测", font)
+    if sample_width <= 0:
+        sample_width = getattr(font, "size", 12)
+    max_chars = max(1, int(max_width / sample_width))
+    lines = textwrap.wrap(text, width=max_chars, break_long_words=True, break_on_hyphens=False)
+    wrapped = []
+    for line in lines:
+        if measure_text(draw, line, font) <= max_width:
+            wrapped.append(line)
+        else:
+            wrapped.extend(wrap_text(draw, line, font, max_width))
+    return wrapped
+
+
+def limit_lines(lines, max_lines, draw, font, max_width):
+    if max_lines <= 0:
+        return []
+    if len(lines) <= max_lines:
+        return lines
+    lines = lines[:max_lines]
+    last = lines[-1]
+    ellipsis = "..."
+    while last and measure_text(draw, last + ellipsis, font) > max_width:
+        last = last[:-1]
+    lines[-1] = (last + ellipsis) if last else ellipsis
+    return lines
+
+
+def ellipsize_text(draw, text, font, max_width):
+    if measure_text(draw, text, font) <= max_width:
+        return text
+    ellipsis = "..."
+    trimmed = text
+    while trimmed and measure_text(draw, trimmed + ellipsis, font) > max_width:
+        trimmed = trimmed[:-1]
+    return (trimmed + ellipsis) if trimmed else ellipsis
+
+
+def format_reward_text(raw_text):
+    digits = "".join(ch for ch in raw_text if ch.isdigit())
+    if digits:
+        amount = f"¥{int(digits):,}"
+        return f"提供线索或暂为收留，爱心酬谢：{amount}"
+    return "提供线索或暂为收留，十分感谢"
+
+
+def fit_text_font(draw, text, base_size, max_width, min_scale=0.7):
+    size = base_size
+    min_size = max(10, int(base_size * min_scale))
+    font = load_font(FONT_PATH, size)
+    while size > min_size and measure_text(draw, text, font) > max_width:
+        size -= 1
+        font = load_font(FONT_PATH, size)
+    return font
+
+
+def draw_lines(draw, lines, x, y, font, fill, line_height):
+    for line in lines:
+        draw.text((x, y), line, fill=fill, font=font)
+        y += line_height
+    return y
+
+
+def draw_centered_lines(draw, lines, center_x, y, font, fill, line_height, min_x, max_x):
+    for line in lines:
+        line_w = measure_text(draw, line, font)
+        line_x = center_x - line_w / 2
+        line_x = max(min_x, min(max_x - line_w, line_x))
+        draw.text((line_x, y), line, fill=fill, font=font)
+        y += line_height
+    return y
+
+
+def draw_centered_lines(draw, lines, center_x, y, font, fill, line_height, min_x, max_x):
+    for line in lines:
+        line_w = measure_text(draw, line, font)
+        line_x = center_x - line_w / 2
+        line_x = max(min_x, min(max_x - line_w, line_x))
+        draw.text((line_x, y), line, fill=fill, font=font)
+        y += line_height
+    return y
+
+
+def draw_coin_icon(draw, center, radius, fill, outline):
+    cx, cy = center
+    x0 = int(cx - radius)
+    y0 = int(cy - radius)
+    x1 = int(cx + radius)
+    y1 = int(cy + radius)
+    draw.ellipse([x0, y0, x1, y1], fill=fill, outline=outline)
+    inner_r = int(radius * 0.6)
+    draw.ellipse(
+        [int(cx - inner_r), int(cy - inner_r), int(cx + inner_r), int(cy + inner_r)],
+        outline=outline,
+    )
+    line_h = int(inner_r * 0.6)
+    draw.line([int(cx), int(cy - line_h), int(cx), int(cy + line_h)], fill=outline)
+
+
+def to_filelike(source):
+    if isinstance(source, (bytes, bytearray)):
+        return io.BytesIO(source)
+    return source
+
+
+def safe_open_image(file_obj):
+    file_obj = to_filelike(file_obj)
+    img = Image.open(file_obj)
+    img = ImageOps.exif_transpose(img)
+    if img.mode in ("RGBA", "P"):
+        background = Image.new("RGB", img.size, (255, 255, 255))
+        mask = img.split()[3] if img.mode == "RGBA" else None
+        background.paste(img, mask=mask)
+        return background
+    return img.convert("RGB")
+
+
+def process_image(uploaded_file, max_width=1000):
+    img = safe_open_image(uploaded_file)
+    if img.width > max_width:
+        ratio = max_width / img.width
+        new_size = (max_width, int(img.height * ratio))
+        resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+        img = img.resize(new_size, resample)
+    return img
+
+
+@st.cache_data(show_spinner=False)
+def compress_image_bytes(raw_bytes, max_width=1000, quality=JPEG_QUALITY):
+    img = process_image(raw_bytes, max_width=max_width)
+    buffer = io.BytesIO()
+    img.save(buffer, format="JPEG", quality=quality, optimize=True)
+    data = buffer.getvalue()
+    buffer.close()
+    return data
+
+
+def find_bad_words(text):
+    hits = []
+    if not text:
+        return hits
+    for word in BAD_WORDS:
+        if word in text:
+            hits.append(word)
+    return hits
+
+
+@st.cache_resource(show_spinner=False)
+def load_font(font_path, size):
+    return ImageFont.truetype(font_path, size)
+
+
+def validate_upload(uploaded_file, label):
+    if uploaded_file is None:
+        return
+    if uploaded_file.size > MAX_UPLOAD_BYTES:
+        st.error(f"{label}过大，请重新上传（{MAX_UPLOAD_MB}MB 以内）。")
+        st.stop()
+
+
+@st.cache_data(show_spinner=False)
+def render_poster(
+    scene_choice,
+    main_color,
+    name,
+    phone,
+    features,
+    lost_info,
+    reward,
+    pet_photo_bytes,
+    qr_code_bytes,
+):
+    conf = SCENE_CONFIG[scene_choice]
+    W, H = conf["size"]
+    max_text_lines = conf.get("max_text_lines", 8)
+    main_rgb = hex_to_rgb(main_color)
+    bg_rgb = lighten(main_rgb, 0.9)
+
+    img = process_image(pet_photo_bytes)
+    img_w, img_h = img.size
+    dummy_draw = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    reward_message = format_reward_text(reward)
+
+    def layout_fits(scale):
+        font_title = load_font(FONT_PATH, max(14, int(W * conf["title_scale"] * scale)))
+        font_mid = load_font(FONT_PATH, max(11, int(W * conf["content_scale"] * scale)))
+        font_small = load_font(FONT_PATH, max(10, int(W * conf["small_scale"] * scale)))
+
+        margin = max(60, int(W * conf["margin_ratio"]))
+        title_bar_h = int(H * conf["title_bar_ratio"])
+        line_height = int(font_small.size * 1.6)
+        photo_text_gap = line_height * 2
+        section_gap = int(font_small.size * 0.6)
+        name_line_h = int(font_mid.size * 1.6)
+        phone_line_h = int(font_mid.size * 1.7)
+
+        info_dot_r = max(4, int(font_mid.size * 0.22))
+        info_gap = int(font_mid.size * 0.4)
+        info_text_x = margin + info_dot_r * 2 + info_gap
+
+        reward_bar_h = int(font_mid.size * 1.8)
+        footer_gap = int(font_small.size * 0.8)
+        reward_bar_y = None
+
+        footer_bottom = H - margin
+        reward_bar_y = footer_bottom - reward_bar_h
+        footer_bottom = reward_bar_y
+        if qr_code_bytes:
+            footer_bottom -= footer_gap
+
+        qr_block_top = None
+        qr_block_x = None
+        qr_size = int(W * conf["qr_ratio"])
+        qr_block_pad = max(10, int(font_small.size * 0.6))
+        qr_label_h = int(font_small.size * 1.2)
+        qr_block_w = qr_size + qr_block_pad * 2
+        qr_block_h = qr_size + qr_label_h + qr_block_pad * 3
+        if qr_code_bytes:
+            max_qr_size = int(footer_bottom - margin - (qr_label_h + qr_block_pad * 3))
+            max_qr_size = max(40, max_qr_size)
+            qr_size = min(qr_size, max_qr_size)
+            qr_block_w = qr_size + qr_block_pad * 2
+            qr_block_h = qr_size + qr_label_h + qr_block_pad * 3
+            qr_block_top = footer_bottom - qr_block_h
+            qr_block_x = W - margin - qr_block_w
+
+        text_right = W - margin
+        qr_text_gap = int(font_small.size * 1.2)
+        if qr_block_x is not None:
+            text_right = min(text_right, qr_block_x - qr_text_gap)
+        text_width = max(80, text_right - info_text_x)
+
+        max_text_y = H - margin
+        if reward_bar_y is not None:
+            max_text_y = min(max_text_y, reward_bar_y - margin)
+
+        image_bottom_limit = H - margin
+        if reward_bar_y is not None:
+            image_bottom_limit = min(image_bottom_limit, reward_bar_y - margin)
+        if qr_block_top is not None:
+            image_bottom_limit = min(image_bottom_limit, qr_block_top - margin)
+
+        img_max_h = int(H * conf["image_ratio"])
+        photo_y = title_bar_h + margin
+        max_img_h = max(80, image_bottom_limit - photo_y)
+        img_max_h = min(img_max_h, max_img_h)
+
+        has_features = bool(features.strip())
+        has_lost = bool(lost_info.strip())
+        gap_after_phone = section_gap if (has_features or has_lost) else 0
+        gap_between_blocks = section_gap if (has_features and has_lost) else 0
+        reward_gap = section_gap
+        base_lines = 4 if has_features and has_lost else 3 if (has_features or has_lost) else 0
+        min_lines = base_lines + 1
+        min_text_space = min_lines * line_height + gap_between_blocks + reward_gap
+        base_text_start = (
+            title_bar_h
+            + margin
+            + img_max_h
+            + int(margin * 0.6)
+            + name_line_h
+            + phone_line_h
+            + gap_after_phone
+            + photo_text_gap
+        )
+        available_space = max_text_y - base_text_start - gap_between_blocks - reward_gap
+        if min_text_space > 0 and available_space < min_text_space:
+            deficit = min_text_space - available_space
+            min_img_h = int(H * 0.2)
+            img_max_h = max(min_img_h, img_max_h - deficit)
+
+        img_h_final = img_max_h
+
+        text_y = (
+            photo_y
+            + img_h_final
+            + int(margin * 0.6)
+            + name_line_h
+            + phone_line_h
+            + gap_after_phone
+            + photo_text_gap
+        )
+        available_lines = max(0, int((max_text_y - text_y - gap_between_blocks - reward_gap) / line_height))
+
+        features_lines = (
+            wrap_text_chars(dummy_draw, f"特征：{features}", font_small, text_width)
+            if has_features
+            else []
+        )
+        lost_lines = (
+            wrap_text_chars(dummy_draw, f"走失：{lost_info}", font_small, text_width)
+            if has_lost
+            else []
+        )
+        total_lines = len(features_lines) + len(lost_lines)
+        desired_lines = max(min(total_lines + 1, max_text_lines), min_lines)
+
+        return available_lines >= desired_lines, font_title, font_mid, font_small
+
+    font_title = font_mid = font_small = None
+    for scale in (1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65):
+        fits, font_title, font_mid, font_small = layout_fits(scale)
+        if fits:
+            break
+
+    canvas = Image.new("RGB", (W, H), bg_rgb)
+    draw = ImageDraw.Draw(canvas)
+
+    margin = max(60, int(W * conf["margin_ratio"]))
+    title_bar_h = int(H * conf["title_bar_ratio"])
+    line_height = int(font_small.size * 1.6)
+    photo_text_gap = line_height * 2
+    section_gap = int(font_small.size * 0.6)
+    name_line_h = int(font_mid.size * 1.6)
+    phone_line_h = int(font_mid.size * 1.7)
+
+    info_dot_r = max(4, int(font_mid.size * 0.22))
+    info_gap = int(font_mid.size * 0.4)
+    info_text_x = margin + info_dot_r * 2 + info_gap
+    text_left = info_text_x
+    text_right = W - margin
+    image_center_x = margin + (W - margin * 2) / 2
+
+    reward_bar_h = int(font_mid.size * 1.8)
+    footer_gap = int(font_small.size * 0.8)
+    reward_bar_y = None
+
+    footer_bottom = H - margin
+    reward_bar_y = footer_bottom - reward_bar_h
+    footer_bottom = reward_bar_y
+    if qr_code_bytes:
+        footer_bottom -= footer_gap
+
+    qr_block_top = None
+    qr_block_x = None
+    qr_size = int(W * conf["qr_ratio"])
+    qr_block_pad = max(10, int(font_small.size * 0.6))
+    qr_label_h = int(font_small.size * 1.2)
+    qr_block_w = qr_size + qr_block_pad * 2
+    qr_block_h = qr_size + qr_label_h + qr_block_pad * 3
+    if qr_code_bytes:
+        max_qr_size = int(footer_bottom - margin - (qr_label_h + qr_block_pad * 3))
+        max_qr_size = max(40, max_qr_size)
+        qr_size = min(qr_size, max_qr_size)
+        qr_block_w = qr_size + qr_block_pad * 2
+        qr_block_h = qr_size + qr_label_h + qr_block_pad * 3
+        qr_block_top = footer_bottom - qr_block_h
+        qr_block_x = W - margin - qr_block_w
+
+    text_right = W - margin
+    qr_text_gap = int(font_small.size * 1.2)
+    if qr_block_x is not None:
+        text_right = min(text_right, qr_block_x - qr_text_gap)
+    text_width = max(80, text_right - text_left)
+
+    max_text_y = H - margin
+    if reward_bar_y is not None:
+        max_text_y = min(max_text_y, reward_bar_y - margin)
+
+    image_bottom_limit = H - margin
+    if reward_bar_y is not None:
+        image_bottom_limit = min(image_bottom_limit, reward_bar_y - margin)
+    if qr_block_top is not None:
+        image_bottom_limit = min(image_bottom_limit, qr_block_top - margin)
+
+    draw.rectangle([0, 0, W, title_bar_h], fill=main_rgb)
+    draw.text((W / 2, title_bar_h / 2), "寻 宠 启 事", fill="white", font=font_title, anchor="mm")
+
+    resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+    photo_y = title_bar_h + margin
+    img_max_h = int(H * conf["image_ratio"])
+    max_img_h = max(80, image_bottom_limit - photo_y)
+    img_max_h = min(img_max_h, max_img_h)
+    has_features = bool(features.strip())
+    has_lost = bool(lost_info.strip())
+    gap_after_phone = section_gap if (has_features or has_lost) else 0
+    gap_between_blocks = section_gap if (has_features and has_lost) else 0
+    reward_gap = section_gap
+    base_lines = 4 if has_features and has_lost else 3 if (has_features or has_lost) else 0
+    min_lines = base_lines + 1
+    min_text_space = min_lines * line_height + gap_between_blocks + reward_gap
+    base_text_start = (
+        title_bar_h
+        + margin
+        + img_max_h
+        + int(margin * 0.6)
+        + name_line_h
+        + phone_line_h
+        + gap_after_phone
+        + photo_text_gap
+    )
+    available_space = max_text_y - base_text_start - gap_between_blocks - reward_gap
+    if min_text_space > 0 and available_space < min_text_space:
+        deficit = min_text_space - available_space
+        min_img_h = int(H * 0.2)
+        img_max_h = max(min_img_h, img_max_h - deficit)
+
+    target_w = W - margin * 2
+    img = ImageOps.fit(img, (target_w, img_max_h), method=resample, centering=(0.5, 0.5))
+    canvas.paste(img, (margin, photo_y))
+
+    text_y = photo_y + img.size[1] + int(margin * 0.6) + photo_text_gap
+    ascent, descent = font_mid.getmetrics()
+    baseline_center_offset = (descent - ascent) / 2
+    name_text = ellipsize_text(draw, f"名字：{name}", font_mid, text_width)
+    dot_cy = text_y + baseline_center_offset
+    name_line_w = info_dot_r * 2 + info_gap + measure_text(draw, name_text, font_mid)
+    name_line_x = max(margin, min(W - margin - name_line_w, image_center_x - name_line_w / 2))
+    draw.ellipse(
+        [name_line_x, dot_cy - info_dot_r, name_line_x + info_dot_r * 2, dot_cy + info_dot_r],
+        fill=main_rgb,
+    )
+    draw.text((name_line_x + info_dot_r * 2 + info_gap, text_y), name_text, fill="black", font=font_mid)
+    text_y += name_line_h
+
+    phone_text = ellipsize_text(draw, f"电话：{phone}", font_mid, text_width)
+    dot_cy = text_y + baseline_center_offset
+    phone_line_w = info_dot_r * 2 + info_gap + measure_text(draw, phone_text, font_mid)
+    phone_line_x = max(margin, min(W - margin - phone_line_w, image_center_x - phone_line_w / 2))
+    draw.ellipse(
+        [phone_line_x, dot_cy - info_dot_r, phone_line_x + info_dot_r * 2, dot_cy + info_dot_r],
+        fill=main_rgb,
+    )
+    draw.text((phone_line_x + info_dot_r * 2 + info_gap, text_y), phone_text, fill=main_rgb, font=font_mid)
+    text_y += phone_line_h
+
+    text_y += gap_after_phone
+    available_lines = max(0, int((max_text_y - text_y - gap_between_blocks - reward_gap) / line_height))
+    features_lines = wrap_text_chars(draw, f"特征：{features}", font_small, text_width) if has_features else []
+    lost_lines = wrap_text_chars(draw, f"走失：{lost_info}", font_small, text_width) if has_lost else []
+
+    if has_features and has_lost:
+        reserved_for_lost = 1 if available_lines > 1 else 0
+        features_lines = limit_lines(features_lines, max(0, available_lines - reserved_for_lost), draw, font_small, text_width)
+        remaining = available_lines - len(features_lines)
+        lost_lines = limit_lines(lost_lines, remaining, draw, font_small, text_width)
+    elif has_features:
+        features_lines = limit_lines(features_lines, available_lines, draw, font_small, text_width)
+        lost_lines = []
+    else:
+        features_lines = []
+        lost_lines = limit_lines(lost_lines, available_lines, draw, font_small, text_width)
+
+    text_y = draw_centered_lines(
+        draw,
+        features_lines,
+        image_center_x,
+        text_y,
+        font_small,
+        "black",
+        line_height,
+        margin,
+        W - margin,
+    )
+    if gap_between_blocks and lost_lines:
+        text_y += gap_between_blocks
+    text_y = draw_centered_lines(
+        draw,
+        lost_lines,
+        image_center_x,
+        text_y,
+        font_small,
+        "black",
+        line_height,
+        margin,
+        W - margin,
+    )
+
+    reward_message = format_reward_text(reward)
+    text_y += reward_gap
+    bar_fill = lighten(main_rgb, 0.2)
+    draw.rectangle([margin, reward_bar_y, W - margin, reward_bar_y + reward_bar_h], fill=bar_fill)
+    bar_pad = int(font_mid.size * 0.6)
+    max_reward_text_w = W - margin * 2 - bar_pad * 2
+    reward_font = fit_text_font(draw, reward_message, font_mid.size, max_reward_text_w, min_scale=0.6)
+    reward_text = ellipsize_text(draw, reward_message, reward_font, max_reward_text_w)
+    draw.text(
+        (W / 2, reward_bar_y + reward_bar_h / 2),
+        reward_text,
+        fill="white",
+        font=reward_font,
+        anchor="mm",
+    )
+
+    if qr_code_bytes:
+        qr_block_y = int(qr_block_top)
+        qr_block_x = int(qr_block_x)
+        draw.rectangle(
+            [qr_block_x, qr_block_y, qr_block_x + qr_block_w, qr_block_y + qr_block_h],
+            fill=(255, 255, 255),
+            outline=(220, 220, 220),
+        )
+        label_y = qr_block_y + qr_block_pad + qr_label_h / 2
+        draw.text((qr_block_x + qr_block_w / 2, label_y), "扫码联系", fill="black", font=font_small, anchor="mm")
+
+        qr = process_image(qr_code_bytes)
+        qr.thumbnail((qr_size, qr_size), resample)
+        qr_area_y = qr_block_y + qr_block_pad * 2 + qr_label_h
+        qr_area_h = qr_size
+        qr_x = qr_block_x + (qr_block_w - qr.size[0]) / 2
+        qr_y = qr_area_y + (qr_area_h - qr.size[1]) / 2
+        canvas.paste(qr, (int(qr_x), int(qr_y)))
+
+    img_byte = io.BytesIO()
+    canvas.save(img_byte, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+    data = img_byte.getvalue()
+
+    del img, canvas, draw
+    if qr_code_bytes:
+        del qr
+    gc.collect()
+    return data
+
+
+st.title(f"🐾 {APP_TITLE}")
+
+if "first_run" not in st.session_state:
+    st.info("📱 手机用户请点击左上角的【 > 】箭头展开输入框进行填写")
+    st.session_state["first_run"] = True
+
+if "preview_notice" not in st.session_state:
+    st.session_state["preview_notice"] = False
+
+st.markdown(
+    """
+<style>
+@media (max-width: 768px) {
+  .block-container { padding: 1rem 0.8rem 2rem; }
+  section[data-testid="stSidebar"] { width: 100% !important; }
+  section[data-testid="stSidebar"] > div { padding: 0.5rem 0.75rem; }
+  .stTextInput input, .stTextArea textarea, .stSelectbox select { font-size: 16px; }
+  .stDownloadButton button { width: 100%; }
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+with st.sidebar:
+    st.header("📍 使用场景")
+    scene_choice = st.selectbox("选择你要用在哪里", list(SCENE_CONFIG.keys()))
+    conf = SCENE_CONFIG[scene_choice]
+
+    st.header("🎨 主题设置")
+    theme_label = st.selectbox("主题色", list(THEME_COLORS.keys()))
+    main_color = THEME_COLORS[theme_label]
+
+    st.header("📝 填写内容")
+    name = st.text_input("宠物名字", "小黄", max_chars=10, help="最多10个字")
+    phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
+    features = st.text_area("特征描述", "左耳有缺口，穿红色衣服", max_chars=100, help="最多100个字")
+    lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=100, help="最多100个字")
+    reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
+
+    pet_photo = st.file_uploader(
+        "上传宠物主图",
+        type=["jpg", "jpeg", "png"],
+        help=f"最大 {MAX_UPLOAD_MB}MB",
+    )
+    st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
+    qr_code = st.file_uploader(
+        "上传微信二维码 (选填)",
+        type=["jpg", "jpeg", "png"],
+        help=f"最大 {MAX_UPLOAD_MB}MB",
+    )
+    st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
+
+    preview_clicked = st.button("🎨 预览/更新海报", width="stretch")
+    if preview_clicked:
+        st.session_state["preview_notice"] = True
+
+validate_upload(pet_photo, "宠物主图")
+validate_upload(qr_code, "微信二维码")
+
+bad_hits = {}
+for label, value in {
+    "宠物名字": name,
+    "联系电话": phone,
+    "特征描述": features,
+    "走失详情": lost_info,
+    "奖励金额": reward,
+}.items():
+    hits = find_bad_words(value)
+    if hits:
+        bad_hits[label] = hits
+
+if bad_hits:
+    words = sorted({word for hits in bad_hits.values() for word in hits})
+    st.error(f"内容包含违规词汇，请修改：{', '.join(words)}")
+    st.stop()
+
+if st.session_state["preview_notice"]:
+    if pet_photo:
+        st.success("✅ 海报生成成功！请下滑查看预览并长按保存。")
+        st.markdown("[⬇️ 跳到预览](#preview)")
+        st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
+    else:
+        st.info("请先上传宠物主图后再预览。")
+    st.session_state["preview_notice"] = False
+
+if pet_photo:
+    st.markdown('<div id="preview"></div>', unsafe_allow_html=True)
+    if preview_clicked:
+        with st.spinner("正在为您排版生成海报..."):
+            time.sleep(0.2)
+
+    pet_bytes = compress_image_bytes(pet_photo.getvalue(), max_width=1000)
+    qr_bytes = compress_image_bytes(qr_code.getvalue(), max_width=1000) if qr_code else None
+    poster_bytes = render_poster(
+        scene_choice,
+        main_color,
+        name,
+        phone,
+        features,
+        lost_info,
+        reward,
+        pet_bytes,
+        qr_bytes,
+    )
+
+    st.image(poster_bytes, width="stretch")
+    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "下载海报图片"
+    st.download_button(btn_label, data=poster_bytes, file_name="pet_poster.jpg")
+else:
+    st.info("请在左侧上传照片后生成海报。")

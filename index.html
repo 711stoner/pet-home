@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>寻宠启事全场景版</title>
+  <style>
+    :root {
+      --bg-1: #fff1df;
+      --bg-2: #ffe8e0;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --card: #ffffffdd;
+      --stroke: #e5e7eb;
+      --shadow: 0 16px 40px rgba(31, 41, 55, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      background: radial-gradient(1100px 700px at 15% 0%, var(--bg-2), transparent 60%),
+                  radial-gradient(900px 700px at 90% 15%, #fff6ec, transparent 55%),
+                  linear-gradient(160deg, var(--bg-1), #fff8ef 55%);
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      padding: 30px 16px 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 34px;
+      letter-spacing: 2px;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+    .mobile-tip {
+      display: none;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #b45309;
+      background: #fff7ed;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #fed7aa;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    @media (min-width: 980px) {
+      main { grid-template-columns: 360px 1fr; }
+    }
+    @media (max-width: 640px) {
+      header h1 { font-size: 26px; }
+      main { padding: 12px; }
+      .card, .preview { padding: 14px; }
+      input, textarea, select { font-size: 16px; }
+      .btn { width: 100%; }
+      .mobile-tip { display: inline-block; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid #ffffff90;
+      backdrop-filter: blur(8px);
+    }
+    .card h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 12px 0 6px;
+      color: var(--muted);
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--stroke);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 12px;
+      background: #111827;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn.outline {
+      background: transparent;
+      color: #111827;
+      border: 1px solid #111827;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .notice {
+      margin-top: 8px;
+      color: #047857;
+      font-size: 12px;
+      font-weight: 600;
+      background: #ecfdf3;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #a7f3d0;
+    }
+    .warning {
+      margin-top: 8px;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .preview {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐾 寻宠启事全场景版</h1>
+    <p>线下打印、朋友圈扩散、手机长图，一次生成</p>
+    <div class="mobile-tip">📱 手机端：先填写上方信息，再向下查看海报预览</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>场景与样式</h2>
+      <label>使用场景</label>
+      <select id="scene">
+        <option>线下打印 (A4 标准)</option>
+        <option>朋友圈/微信群 (正方形)</option>
+        <option>手机长图 (小红书/社媒)</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>主题色</label>
+          <select id="theme"></select>
+        </div>
+        <div>
+          <label>奖励金额 (选填)</label>
+          <input id="reward" value="" maxlength="20" />
+        </div>
+      </div>
+
+      <h2 style="margin-top:18px;">宠物信息</h2>
+      <label>宠物名字</label>
+      <input id="name" value="小黄" maxlength="10" />
+
+      <label>联系电话</label>
+      <input id="phone" value="138-xxxx-xxxx" maxlength="20" />
+
+      <label>特征描述</label>
+      <textarea id="features" maxlength="100">左耳有缺口，穿红色衣服</textarea>
+
+      <label>走失详情</label>
+      <textarea id="lost" maxlength="100">2026年1月20日，于XX小区北门附近走失。</textarea>
+
+      <label>上传宠物主图</label>
+      <input id="photo" type="file" accept="image/*" />
+      <div class="note" id="photoLimit"></div>
+      <div class="warning" id="photoError"></div>
+
+      <label>上传微信二维码 (选填)</label>
+      <input id="qr" type="file" accept="image/*" />
+      <div class="note" id="qrLimit"></div>
+      <div class="warning" id="qrError"></div>
+
+      <button class="btn outline" id="previewBtn">🎨 预览/更新海报</button>
+      <button class="btn" id="download">下载海报图片</button>
+      <div class="note">离线网页，生成与下载均在本地完成</div>
+      <div class="warning" id="warning"></div>
+      <div class="notice" id="previewNotice"></div>
+    </section>
+
+    <section class="preview">
+      <div id="preview-anchor"></div>
+      <canvas id="canvas" width="1200" height="1200"></canvas>
+    </section>
+  </main>
+
+  <script>
+                                                                            /* AUTO-CONFIG-START */
+    const SCENE_CONFIG = {
+      "线下打印 (A4 标准)": {
+        "size": [
+          2480,
+          3508
+        ],
+        "title_scale": 0.085,
+        "content_scale": 0.04,
+        "small_scale": 0.032,
+        "margin_ratio": 0.06,
+        "image_ratio": 0.7,
+        "title_bar_ratio": 0.12,
+        "qr_ratio": 0.18,
+        "max_text_lines": 10
+      },
+      "朋友圈/微信群 (正方形)": {
+        "size": [
+          1200,
+          1200
+        ],
+        "title_scale": 0.09,
+        "content_scale": 0.045,
+        "small_scale": 0.035,
+        "margin_ratio": 0.05,
+        "image_ratio": 0.75,
+        "title_bar_ratio": 0.15,
+        "qr_ratio": 0.18,
+        "max_text_lines": 6
+      },
+      "手机长图 (小红书/社媒)": {
+        "size": [
+          1080,
+          1920
+        ],
+        "title_scale": 0.085,
+        "content_scale": 0.042,
+        "small_scale": 0.034,
+        "margin_ratio": 0.06,
+        "image_ratio": 0.65,
+        "title_bar_ratio": 0.12,
+        "qr_ratio": 0.16,
+        "max_text_lines": 8
+      }
+    };
+    const THEME_COLORS = {
+      "红色": "#ff3b30",
+      "黄色": "#f59e0b",
+      "绿色": "#22c55e",
+      "蓝色": "#3b82f6",
+      "黑色": "#111827"
+    };
+    const BAD_WORDS = [
+      "色情",
+      "裸聊",
+      "约炮",
+      "性交易",
+      "卖淫",
+      "嫖娼",
+      "招嫖",
+      "赌博",
+      "博彩",
+      "下注",
+      "赌场",
+      "诈骗",
+      "骗局",
+      "贷款",
+      "套现",
+      "刷单",
+      "返利",
+      "传销",
+      "刷粉",
+      "引流",
+      "毒品",
+      "冰毒",
+      "海洛因",
+      "可卡因",
+      "摇头丸",
+      "K粉",
+      "枪支",
+      "枪械",
+      "弹药",
+      "炸弹",
+      "爆炸物",
+      "爆炸",
+      "恐怖",
+      "极端",
+      "暴力",
+      "血腥",
+      "自杀",
+      "轻生",
+      "仇恨",
+      "辱骂",
+      "广告",
+      "邪教",
+      "反动",
+      "台独",
+      "港独",
+      "藏独",
+      "法轮功"
+    ];
+    const MAX_UPLOAD_MB = 5;
+    const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+    const JPEG_QUALITY = 0.85;
+    /* AUTO-CONFIG-END */
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const sceneSelect = document.getElementById("scene");
+    const themeInput = document.getElementById("theme");
+    const rewardInput = document.getElementById("reward");
+    const nameInput = document.getElementById("name");
+    const phoneInput = document.getElementById("phone");
+    const featuresInput = document.getElementById("features");
+    const lostInput = document.getElementById("lost");
+    const photoInput = document.getElementById("photo");
+    const qrInput = document.getElementById("qr");
+    const downloadBtn = document.getElementById("download");
+    const warningEl = document.getElementById("warning");
+    const previewBtn = document.getElementById("previewBtn");
+    const previewNotice = document.getElementById("previewNotice");
+    const previewAnchor = document.getElementById("preview-anchor");
+    const photoLimit = document.getElementById("photoLimit");
+    const qrLimit = document.getElementById("qrLimit");
+    const photoError = document.getElementById("photoError");
+    const qrError = document.getElementById("qrError");
+    let fileError = "";
+
+    let petImage = null;
+    let qrImage = null;
+
+    function initThemeOptions() {
+      themeInput.innerHTML = "";
+      const entries = Object.entries(THEME_COLORS);
+      entries.forEach(([label], index) => {
+        const option = document.createElement("option");
+        option.value = label;
+        option.textContent = label;
+        if (index === 0) option.selected = true;
+        themeInput.appendChild(option);
+      });
+    }
+
+    initThemeOptions();
+    if (photoLimit) photoLimit.textContent = `单张图片最大 ${MAX_UPLOAD_MB}MB`;
+    if (qrLimit) qrLimit.textContent = `单张图片最大 ${MAX_UPLOAD_MB}MB`;
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return [num >> 16, (num >> 8) & 255, num & 255];
+    }
+
+    function lighten(rgb, amount) {
+      return rgb.map((c) => Math.round(c + (255 - c) * amount));
+    }
+
+    function fontStack(size, weight) {
+      const w = weight ? weight + " " : "";
+      return `${w}${size}px "Kaiti SC", "STKaiti", "Songti SC", serif`;
+    }
+
+    function measureText(text, font) {
+      ctx.font = font;
+      return ctx.measureText(text).width;
+    }
+
+    function wrapText(text, font, maxWidth) {
+      const lines = [];
+      let current = "";
+      for (const ch of text) {
+        const test = current + ch;
+        if (measureText(test, font) > maxWidth && current) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function wrapTextByChars(text, font, maxWidth) {
+      if (!text) return [];
+      const sampleWidth = measureText("测", font);
+      const maxChars = Math.max(1, Math.floor(maxWidth / (sampleWidth || 12)));
+      const lines = [];
+      let rest = text;
+      while (rest.length) {
+        let line = rest.slice(0, maxChars);
+        while (line.length > 1 && measureText(line, font) > maxWidth) {
+          line = line.slice(0, -1);
+        }
+        lines.push(line);
+        rest = rest.slice(line.length);
+      }
+      return lines;
+    }
+
+    function sanitizeText(text, hitSet) {
+      if (!text) return "";
+      let safe = text;
+      BAD_WORDS.forEach((word) => {
+        if (safe.includes(word)) {
+          hitSet.add(word);
+          safe = safe.split(word).join("＊".repeat(word.length));
+        }
+      });
+      return safe;
+    }
+
+    function limitLines(lines, maxLines, font, maxWidth) {
+      if (maxLines <= 0) return [];
+      if (lines.length <= maxLines) return lines;
+      const clipped = lines.slice(0, maxLines);
+      let last = clipped[clipped.length - 1];
+      while (last && measureText(last + "...", font) > maxWidth) {
+        last = last.slice(0, -1);
+      }
+      clipped[clipped.length - 1] = last ? last + "..." : "...";
+      return clipped;
+    }
+
+    function ellipsizeText(text, font, maxWidth) {
+      if (measureText(text, font) <= maxWidth) return text;
+      let trimmed = text;
+      while (trimmed && measureText(trimmed + "...", font) > maxWidth) {
+        trimmed = trimmed.slice(0, -1);
+      }
+      return trimmed ? trimmed + "..." : "...";
+    }
+
+    function formatRewardText(rawText) {
+      const digits = (rawText || "").replace(/\\D/g, "");
+      if (digits) {
+        const amount = Number(digits).toLocaleString("en-US");
+        return `提供线索或暂为收留，爱心酬谢：¥${amount}`;
+      }
+      return "提供线索或暂为收留，十分感谢";
+    }
+
+    function fitTextFont(text, baseSize, maxWidth, minScale = 0.7) {
+      let size = baseSize;
+      const minSize = Math.max(10, Math.floor(baseSize * minScale));
+      let font = fontStack(size, "normal");
+      while (size > minSize && measureText(text, font) > maxWidth) {
+        size -= 1;
+        font = fontStack(size, "normal");
+      }
+      return font;
+    }
+
+    function fontSizeFrom(font, fallback) {
+      const match = /(\\d+)px/.exec(font);
+      return match ? parseInt(match[1], 10) : fallback;
+    }
+
+    function drawLines(lines, x, y, font, fill, lineHeight) {
+      ctx.font = font;
+      ctx.fillStyle = fill;
+      lines.forEach((line) => {
+        ctx.fillText(line, x, y);
+        y += lineHeight;
+      });
+      return y;
+    }
+
+    function drawPlaceholder(x, y, w, h) {
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("请上传照片", x + w / 2, y + h / 2);
+    }
+
+    function drawCoinIcon(cx, cy, radius, mainRgb) {
+      const fill = lighten(mainRgb, 0.5);
+      ctx.fillStyle = `rgb(${fill[0]}, ${fill[1]}, ${fill[2]})`;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const innerR = Math.floor(radius * 0.6);
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const lineH = Math.floor(innerR * 0.6);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - lineH);
+      ctx.lineTo(cx, cy + lineH);
+      ctx.stroke();
+    }
+
+    function drawPill(x, y, w, h, strokeColor) {
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, w, h, h / 2);
+      } else {
+        const r = h / 2;
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+      }
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = Math.max(2, h * 0.08);
+      ctx.stroke();
+    }
+
+    function getTextCenterY(text, font, baselineY, fallbackSize) {
+      ctx.font = font;
+      const metrics = ctx.measureText(text);
+      if (typeof metrics.actualBoundingBoxAscent === "number") {
+        return baselineY + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2;
+      }
+      return baselineY - fallbackSize * 0.3;
+    }
+
+    function pickFontScale(conf, W, H, safeFeatures, safeLost, rewardText, hasQr) {
+      const scales = [1, 0.95, 0.9, 0.85, 0.8];
+      const maxTextLines = conf.max_text_lines || 8;
+      let chosen = scales[scales.length - 1];
+
+      for (const scale of scales) {
+        const margin = Math.floor(W * conf.margin_ratio);
+        const titleBarH = Math.floor(H * conf.title_bar_ratio);
+        const midSize = Math.max(11, Math.floor(W * conf.content_scale * scale));
+        const smallSize = Math.max(10, Math.floor(W * conf.small_scale * scale));
+        const lineHeight = Math.floor(smallSize * 1.6);
+        const photoTextGap = lineHeight * 2;
+        const sectionGap = Math.floor(smallSize * 0.6);
+        const nameLineH = Math.floor(midSize * 1.6);
+        const phoneLineH = Math.floor(midSize * 1.7);
+        const infoDotR = Math.max(4, Math.floor(midSize * 0.22));
+        const infoGap = Math.floor(midSize * 0.4);
+        const infoTextX = margin + infoDotR * 2 + infoGap;
+
+        const rewardBarH = Math.floor(midSize * 1.8);
+        const footerGap = Math.floor(smallSize * 0.8);
+        let rewardBarY = null;
+
+        let footerBottom = H - margin;
+        let qrSize = Math.floor(W * conf.qr_ratio);
+        const qrPad = Math.max(10, Math.floor(smallSize * 0.6));
+        const qrLabelH = Math.floor(smallSize * 1.2);
+        let qrBlockW = qrSize + qrPad * 2;
+        let qrBlockH = qrSize + qrLabelH + qrPad * 3;
+        let qrBlockTop = null;
+        let qrBlockX = null;
+
+        rewardBarY = footerBottom - rewardBarH;
+        footerBottom = rewardBarY;
+        if (hasQr) {
+          footerBottom -= footerGap;
+        }
+        if (hasQr) {
+          const maxQrSize = Math.max(40, Math.floor(footerBottom - margin - (qrLabelH + qrPad * 3)));
+          qrSize = Math.min(qrSize, maxQrSize);
+          qrBlockW = qrSize + qrPad * 2;
+          qrBlockH = qrSize + qrLabelH + qrPad * 3;
+          qrBlockTop = footerBottom - qrBlockH;
+          qrBlockX = W - margin - qrBlockW;
+        }
+
+        let textRight = W - margin;
+        const qrTextGap = Math.floor(smallSize * 1.2);
+        if (qrBlockX !== null) {
+          textRight = Math.min(textRight, qrBlockX - qrTextGap);
+        }
+        const textWidth = Math.max(80, textRight - infoTextX);
+
+        let maxTextY = H - margin;
+        if (rewardBarY !== null) {
+          maxTextY = Math.min(maxTextY, rewardBarY - margin);
+        }
+
+        let imageBottomLimit = H - margin;
+        if (rewardBarY !== null) {
+          imageBottomLimit = Math.min(imageBottomLimit, rewardBarY - margin);
+        }
+        if (qrBlockTop !== null) {
+          imageBottomLimit = Math.min(imageBottomLimit, qrBlockTop - margin);
+        }
+
+        let imgMaxH = Math.floor(H * conf.image_ratio);
+        const photoY = titleBarH + margin;
+        const maxImgH = Math.max(80, imageBottomLimit - photoY);
+        imgMaxH = Math.min(imgMaxH, maxImgH);
+
+        const hasFeatures = !!safeFeatures.trim();
+        const hasLost = !!safeLost.trim();
+        const gapAfterPhone = (hasFeatures || hasLost) ? sectionGap : 0;
+        const gapBetweenBlocks = (hasFeatures && hasLost) ? sectionGap : 0;
+        const rewardGap = sectionGap;
+        const baseLines = (hasFeatures && hasLost) ? 4 : (hasFeatures || hasLost) ? 3 : 0;
+        const minLines = baseLines + 1;
+        const minTextSpace = minLines * lineHeight + gapBetweenBlocks + rewardGap;
+        const baseTextStart = titleBarH + margin + imgMaxH + Math.floor(margin * 0.6) + nameLineH + phoneLineH + gapAfterPhone + photoTextGap;
+        const availableSpace = maxTextY - baseTextStart - gapBetweenBlocks - rewardGap;
+        if (minTextSpace > 0 && availableSpace < minTextSpace) {
+          const deficit = minTextSpace - availableSpace;
+          const minImgH = Math.floor(H * 0.2);
+          imgMaxH = Math.max(minImgH, imgMaxH - deficit);
+        }
+
+        const imgHFinal = imgMaxH;
+
+        const textY = photoY + imgHFinal + Math.floor(margin * 0.6) + nameLineH + phoneLineH + gapAfterPhone + photoTextGap;
+        const availableLines = Math.max(0, Math.floor((maxTextY - textY - gapBetweenBlocks - rewardGap) / lineHeight));
+
+        const smallFont = fontStack(smallSize, "normal");
+        const featuresLines = hasFeatures ? wrapTextByChars(`特征：${safeFeatures}`, smallFont, textWidth) : [];
+        const lostLines = hasLost ? wrapTextByChars(`走失：${safeLost}`, smallFont, textWidth) : [];
+        const totalLines = featuresLines.length + lostLines.length;
+        let desiredLines = Math.min(totalLines + 1, maxTextLines);
+        desiredLines = Math.max(desiredLines, minLines);
+
+        if (availableLines >= desiredLines) {
+          chosen = scale;
+          break;
+        }
+      }
+
+      return chosen;
+    }
+
+    function drawPoster() {
+      const conf = SCENE_CONFIG[sceneSelect.value];
+      const [W, H] = conf.size;
+      canvas.width = W;
+      canvas.height = H;
+
+      const mainColor = THEME_COLORS[themeInput.value] || "#ff3b30";
+      const mainRgb = hexToRgb(mainColor);
+      const bgRgb = lighten(mainRgb, 0.9);
+
+      const hits = new Set();
+      const safeName = sanitizeText(nameInput.value, hits);
+      const safePhone = sanitizeText(phoneInput.value, hits);
+      const safeFeatures = sanitizeText(featuresInput.value, hits);
+      const safeLost = sanitizeText(lostInput.value, hits);
+      const safeReward = sanitizeText(rewardInput.value, hits);
+      if (warningEl) {
+        const warnings = [];
+        if (fileError) warnings.push(fileError);
+        if (hits.size) warnings.push(`内容包含违规词汇：${Array.from(hits).join("、")}`);
+        warningEl.textContent = warnings.join("；");
+      }
+      if (previewNotice && previewNotice.textContent) {
+        previewNotice.textContent = "";
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = `rgb(${bgRgb[0]}, ${bgRgb[1]}, ${bgRgb[2]})`;
+      ctx.fillRect(0, 0, W, H);
+
+      const rewardMessage = formatRewardText(safeReward);
+      const hasQr = !!qrImage;
+      const fontScale = pickFontScale(conf, W, H, safeFeatures, safeLost, rewardMessage, hasQr);
+
+      const margin = Math.floor(W * conf.margin_ratio);
+      const titleBarH = Math.floor(H * conf.title_bar_ratio);
+      const titleSize = Math.max(14, Math.floor(W * conf.title_scale * fontScale));
+      const midSize = Math.max(11, Math.floor(W * conf.content_scale * fontScale));
+      const smallSize = Math.max(10, Math.floor(W * conf.small_scale * fontScale));
+      const lineHeight = Math.floor(smallSize * 1.6);
+      const photoTextGap = lineHeight * 2;
+      const sectionGap = Math.floor(smallSize * 0.6);
+      const nameLineH = Math.floor(midSize * 1.6);
+      const phoneLineH = Math.floor(midSize * 1.7);
+      const infoDotR = Math.max(4, Math.floor(midSize * 0.22));
+      const infoGap = Math.floor(midSize * 0.4);
+      const infoTextX = margin + infoDotR * 2 + infoGap;
+
+      const titleFont = fontStack(titleSize, "bold");
+      const midFont = fontStack(midSize, "normal");
+      const smallFont = fontStack(smallSize, "normal");
+
+      const rewardBarH = Math.floor(midSize * 1.8);
+      const footerGap = Math.floor(smallSize * 0.8);
+      let rewardBarY = null;
+
+      let footerBottom = H - margin;
+      let qrSize = Math.floor(W * conf.qr_ratio);
+      const qrPad = Math.max(10, Math.floor(smallSize * 0.6));
+      const qrLabelH = Math.floor(smallSize * 1.2);
+      let qrBlockW = qrSize + qrPad * 2;
+      let qrBlockH = qrSize + qrLabelH + qrPad * 3;
+      let qrBlockTop = null;
+      let qrBlockX = null;
+
+      rewardBarY = footerBottom - rewardBarH;
+      footerBottom = rewardBarY;
+      if (hasQr) {
+        footerBottom -= footerGap;
+      }
+      if (hasQr) {
+        const maxQrSize = Math.max(40, Math.floor(footerBottom - margin - (qrLabelH + qrPad * 3)));
+        qrSize = Math.min(qrSize, maxQrSize);
+        qrBlockW = qrSize + qrPad * 2;
+        qrBlockH = qrSize + qrLabelH + qrPad * 3;
+        qrBlockTop = footerBottom - qrBlockH;
+        qrBlockX = W - margin - qrBlockW;
+      }
+
+      let textRight = W - margin;
+      const qrTextGap = Math.floor(smallSize * 1.2);
+      if (qrBlockX !== null) {
+        textRight = Math.min(textRight, qrBlockX - qrTextGap);
+      }
+      const textWidth = Math.max(80, textRight - infoTextX);
+
+      let maxTextY = H - margin;
+      if (rewardBarY !== null) {
+        maxTextY = Math.min(maxTextY, rewardBarY - margin);
+      }
+
+      let imageBottomLimit = H - margin;
+      if (rewardBarY !== null) {
+        imageBottomLimit = Math.min(imageBottomLimit, rewardBarY - margin);
+      }
+      if (qrBlockTop !== null) {
+        imageBottomLimit = Math.min(imageBottomLimit, qrBlockTop - margin);
+      }
+
+      ctx.fillStyle = `rgb(${mainRgb[0]}, ${mainRgb[1]}, ${mainRgb[2]})`;
+      ctx.fillRect(0, 0, W, titleBarH);
+      ctx.font = titleFont;
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText("寻 宠 启 事", W / 2, titleBarH / 2 + titleSize * 0.1);
+
+      const hasFeatures = !!safeFeatures.trim();
+      const hasLost = !!safeLost.trim();
+      const gapAfterPhone = (hasFeatures || hasLost) ? sectionGap : 0;
+      const gapBetweenBlocks = (hasFeatures && hasLost) ? sectionGap : 0;
+      const rewardGap = sectionGap;
+      let imgMaxH = Math.floor(H * conf.image_ratio);
+      const photoY = titleBarH + margin;
+      const maxImgH = Math.max(80, imageBottomLimit - photoY);
+      imgMaxH = Math.min(imgMaxH, maxImgH);
+      const baseTextStart = titleBarH + margin + imgMaxH + Math.floor(margin * 0.6) + nameLineH + phoneLineH + gapAfterPhone + photoTextGap;
+      const baseLines = (hasFeatures && hasLost) ? 4 : (hasFeatures || hasLost) ? 3 : 0;
+      const minLines = baseLines + 1;
+      const minTextSpace = minLines * lineHeight + gapBetweenBlocks + rewardGap;
+      const availableSpace = maxTextY - baseTextStart - gapBetweenBlocks - rewardGap;
+      if (minTextSpace > 0 && availableSpace < minTextSpace) {
+        const deficit = minTextSpace - availableSpace;
+        const minImgH = Math.floor(H * 0.2);
+        imgMaxH = Math.max(minImgH, imgMaxH - deficit);
+      }
+      const imgAreaW = W - margin * 2;
+      const imgAreaX = margin;
+      const imgAreaY = photoY;
+
+      let imgW = imgAreaW;
+      let imgH = imgMaxH;
+
+      if (petImage) {
+        const targetRatio = imgAreaW / imgMaxH;
+        const imgRatio = petImage.width / petImage.height;
+        let sx = 0;
+        let sy = 0;
+        let sWidth = petImage.width;
+        let sHeight = petImage.height;
+        if (imgRatio > targetRatio) {
+          sHeight = petImage.height;
+          sWidth = Math.floor(sHeight * targetRatio);
+          sx = Math.floor((petImage.width - sWidth) / 2);
+        } else {
+          sWidth = petImage.width;
+          sHeight = Math.floor(sWidth / targetRatio);
+          sy = Math.floor((petImage.height - sHeight) / 2);
+        }
+        ctx.drawImage(petImage, sx, sy, sWidth, sHeight, imgAreaX, imgAreaY, imgAreaW, imgMaxH);
+      } else {
+        drawPlaceholder(imgAreaX, imgAreaY, imgAreaW, imgMaxH);
+      }
+
+      let textY = imgAreaY + imgH + Math.floor(margin * 0.6) + photoTextGap;
+      ctx.textAlign = "left";
+      const nameText = ellipsizeText(`名字：${safeName}`, midFont, textWidth);
+      const nameDotCy = getTextCenterY(nameText, midFont, textY, midSize);
+      const nameLineW = infoDotR * 2 + infoGap + measureText(nameText, midFont);
+      const imageCenterX = imgAreaX + imgAreaW / 2;
+      const nameLineX = Math.max(margin, Math.min(W - margin - nameLineW, imageCenterX - nameLineW / 2));
+      ctx.fillStyle = `rgb(${mainRgb[0]}, ${mainRgb[1]}, ${mainRgb[2]})`;
+      ctx.beginPath();
+      ctx.arc(nameLineX + infoDotR, nameDotCy, infoDotR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = midFont;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#111827";
+      ctx.fillText(nameText, nameLineX + infoDotR * 2 + infoGap, textY);
+      textY += nameLineH;
+
+      const phoneText = ellipsizeText(`电话：${safePhone}`, midFont, textWidth);
+      const phoneDotCy = getTextCenterY(phoneText, midFont, textY, midSize);
+      const phoneLineW = infoDotR * 2 + infoGap + measureText(phoneText, midFont);
+      const phoneLineX = Math.max(margin, Math.min(W - margin - phoneLineW, imageCenterX - phoneLineW / 2));
+      ctx.fillStyle = `rgb(${mainRgb[0]}, ${mainRgb[1]}, ${mainRgb[2]})`;
+      ctx.beginPath();
+      ctx.arc(phoneLineX + infoDotR, phoneDotCy, infoDotR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = midFont;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = `rgb(${mainRgb[0]}, ${mainRgb[1]}, ${mainRgb[2]})`;
+      ctx.fillText(phoneText, phoneLineX + infoDotR * 2 + infoGap, textY);
+      textY += phoneLineH;
+      textY += gapAfterPhone;
+
+      const availableLines = Math.max(0, Math.floor((maxTextY - textY - gapBetweenBlocks - rewardGap) / lineHeight));
+      let featuresLines = hasFeatures ? wrapTextByChars(`特征：${safeFeatures}`, smallFont, textWidth) : [];
+      let lostLines = hasLost ? wrapTextByChars(`走失：${safeLost}`, smallFont, textWidth) : [];
+
+      if (hasFeatures && hasLost) {
+        const reservedForLost = availableLines > 1 ? 1 : 0;
+        featuresLines = limitLines(featuresLines, Math.max(0, availableLines - reservedForLost), smallFont, textWidth);
+        const remaining = availableLines - featuresLines.length;
+        lostLines = limitLines(lostLines, remaining, smallFont, textWidth);
+      } else if (hasFeatures) {
+        featuresLines = limitLines(featuresLines, availableLines, smallFont, textWidth);
+        lostLines = [];
+      } else {
+        featuresLines = [];
+        lostLines = limitLines(lostLines, availableLines, smallFont, textWidth);
+      }
+
+      const featureBlockW = featuresLines.reduce((max, line) => Math.max(max, measureText(line, smallFont)), 0);
+      let textX = Math.max(margin, Math.min(W - margin - textWidth, imageCenterX - Math.max(textWidth, featureBlockW) / 2));
+      textY = drawLines(featuresLines, textX, textY, smallFont, "#111827", lineHeight);
+      if (gapBetweenBlocks && lostLines.length) {
+        textY += gapBetweenBlocks;
+      }
+      const lostBlockW = lostLines.reduce((max, line) => Math.max(max, measureText(line, smallFont)), 0);
+      textX = Math.max(margin, Math.min(W - margin - textWidth, imageCenterX - Math.max(textWidth, lostBlockW) / 2));
+      textY = drawLines(lostLines, textX, textY, smallFont, "#111827", lineHeight);
+      textY += rewardGap;
+
+      {
+        const barFill = lighten(mainRgb, 0.2);
+        ctx.fillStyle = `rgb(${barFill[0]}, ${barFill[1]}, ${barFill[2]})`;
+        ctx.fillRect(margin, rewardBarY, W - margin * 2, rewardBarH);
+        const barPad = Math.floor(midSize * 0.6);
+        const maxRewardTextW = W - margin * 2 - barPad * 2;
+        const rewardFont = fitTextFont(rewardMessage, midSize, maxRewardTextW, 0.6);
+        const rewardLine = ellipsizeText(rewardMessage, rewardFont, maxRewardTextW);
+        ctx.font = rewardFont;
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(rewardLine, W / 2, rewardBarY + rewardBarH / 2);
+        ctx.textBaseline = "alphabetic";
+      }
+
+      if (hasQr) {
+        const blockY = Math.floor(qrBlockTop);
+        const blockX = Math.floor(qrBlockX);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = 2;
+        ctx.fillRect(blockX, blockY, qrBlockW, qrBlockH);
+        ctx.strokeRect(blockX, blockY, qrBlockW, qrBlockH);
+
+        ctx.font = smallFont;
+        ctx.fillStyle = "#111827";
+        ctx.textAlign = "center";
+        ctx.fillText("扫码联系", blockX + qrBlockW / 2, blockY + qrPad + qrLabelH / 2 + smallSize * 0.1);
+
+        const qrAreaY = blockY + qrPad * 2 + qrLabelH;
+        const ratio = Math.min(qrSize / qrImage.width, qrSize / qrImage.height, 1);
+        const qrW = Math.floor(qrImage.width * ratio);
+        const qrH = Math.floor(qrImage.height * ratio);
+        const qrX = blockX + (qrBlockW - qrW) / 2;
+        const qrY = qrAreaY + (qrSize - qrH) / 2;
+        ctx.drawImage(qrImage, Math.floor(qrX), Math.floor(qrY), qrW, qrH);
+      }
+    }
+
+    function loadImage(file, setter, errorEl, inputEl) {
+      if (!file) {
+        if (errorEl) errorEl.textContent = "";
+        setter(null);
+        drawPoster();
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        const message = `图片过大，请重新上传（${MAX_UPLOAD_MB}MB 以内）。`;
+        fileError = message;
+        if (errorEl) errorEl.textContent = message;
+        if (warningEl) warningEl.textContent = message;
+        if (inputEl) inputEl.value = "";
+        setter(null);
+        drawPoster();
+        return;
+      }
+      fileError = "";
+      if (errorEl) errorEl.textContent = "";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 1200;
+          const maxDim = Math.max(img.width, img.height);
+          if (maxDim > maxSize) {
+            const ratio = maxSize / maxDim;
+            const canvasTmp = document.createElement("canvas");
+            canvasTmp.width = Math.floor(img.width * ratio);
+            canvasTmp.height = Math.floor(img.height * ratio);
+            const ctxTmp = canvasTmp.getContext("2d");
+            ctxTmp.drawImage(img, 0, 0, canvasTmp.width, canvasTmp.height);
+            const scaled = new Image();
+            scaled.onload = () => {
+              setter(scaled);
+              drawPoster();
+            };
+            scaled.src = canvasTmp.toDataURL("image/jpeg", 0.92);
+            return;
+          }
+          setter(img);
+          drawPoster();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setPetImage(img) {
+      petImage = img;
+    }
+
+
+    [sceneSelect, themeInput, rewardInput, nameInput, phoneInput, featuresInput, lostInput]
+      .forEach((el) => el.addEventListener("input", drawPoster));
+
+    sceneSelect.addEventListener("change", drawPoster);
+
+    photoInput.addEventListener("change", (e) => {
+      loadImage(e.target.files[0], setPetImage, photoError, photoInput);
+    });
+
+    qrInput.addEventListener("change", (e) => {
+      loadImage(e.target.files[0], (img) => {
+        qrImage = img;
+      }, qrError, qrInput);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      drawPoster();
+      const link = document.createElement("a");
+      link.download = "pet_poster.jpg";
+      link.href = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
+      link.click();
+    });
+
+    if (previewBtn) {
+      previewBtn.addEventListener("click", () => {
+        drawPoster();
+        if (previewNotice) {
+          previewNotice.textContent = "✅ 海报生成成功！请下滑查看预览并长按保存。";
+        }
+        if (previewAnchor && previewAnchor.scrollIntoView) {
+          previewAnchor.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    }
+
+    drawPoster();
+  </script>
+</body>
+</html>
