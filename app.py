@@ -358,19 +358,19 @@ def render_poster(
         )
         available_lines = max(0, int((max_text_y - text_y - gap_between_blocks - reward_gap) / line_height))
 
-    features = clamp_text(features, 200)
-    lost_info = clamp_text(lost_info, 200)
+        features = clamp_text(features, 200)
+        lost_info = clamp_text(lost_info, 200)
 
-    features_lines = (
-        wrap_text_chars(dummy_draw, f"特征：{features}", font_small, text_width)
-        if has_features
-        else []
-    )
-    lost_lines = (
-        wrap_text_chars(dummy_draw, f"走失：{lost_info}", font_small, text_width)
-        if has_lost
-        else []
-    )
+        features_lines = (
+            wrap_text_chars(dummy_draw, f"特征：{features}", font_small, text_width)
+            if has_features
+            else []
+        )
+        lost_lines = (
+            wrap_text_chars(dummy_draw, f"走失：{lost_info}", font_small, text_width)
+            if has_lost
+            else []
+        )
         total_lines = len(features_lines) + len(lost_lines)
         desired_lines = max(min(total_lines + 1, max_text_lines), min_lines)
 
