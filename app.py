@@ -16,13 +16,16 @@ from shared_config import (
     THEME_COLORS,
 )
 
-st.set_page_config(page_title=APP_TITLE, layout="centered")
+st.set_page_config(page_title="寻宠启事全场景版", layout="centered", initial_sidebar_state="collapsed")
 st.markdown(
     """
     <style>
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
+    .stAppDeployButton {display: none !important;}
+    div[data-testid="stStatusWidget"] {display: none !important;}
+    #stDecoration {display: none !important;}
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     </style>
     """,

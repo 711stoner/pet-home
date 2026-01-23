@@ -6,3 +6,7 @@ enableXsrfProtection = false
 [browser]
 # 减少统计请求，节省流量
 gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#FFFFFF"
