@@ -607,7 +607,7 @@ with st.sidebar:
     main_color = THEME_COLORS[theme_label]
 
     st.header("📝 填写内容")
-    name = st.text_input("宠物名字", "小黄", max_chars=10, help="最多10个字")
+    name = st.text_input("宠物名字", "大宝", max_chars=10, help="最多10个字")
     phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
     features = st.text_area("特征描述", "左耳有缺口，穿红色衣服", max_chars=200, help="最多200个字")
     lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=200, help="最多200个字")
