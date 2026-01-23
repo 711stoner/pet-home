@@ -26,6 +26,7 @@ st.markdown(
     [data-testid="stToolbar"] {display: none !important;}
     [data-testid="stHeader"] { background-color: rgba(0,0,0,0); color: rgba(0,0,0,0); }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
+    [data-testid="stFileUploaderDropzone"] div div small { display: none !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -103,6 +104,12 @@ def ellipsize_text(draw, text, font, max_width):
     while trimmed and measure_text(draw, trimmed + ellipsis, font) > max_width:
         trimmed = trimmed[:-1]
     return (trimmed + ellipsis) if trimmed else ellipsis
+
+
+def clamp_text(text, max_len=200):
+    if not text:
+        return ""
+    return text[:max_len]
 
 
 def format_reward_text(raw_text):
@@ -351,16 +358,19 @@ def render_poster(
         )
         available_lines = max(0, int((max_text_y - text_y - gap_between_blocks - reward_gap) / line_height))
 
-        features_lines = (
-            wrap_text_chars(dummy_draw, f"特征：{features}", font_small, text_width)
-            if has_features
-            else []
-        )
-        lost_lines = (
-            wrap_text_chars(dummy_draw, f"走失：{lost_info}", font_small, text_width)
-            if has_lost
-            else []
-        )
+    features = clamp_text(features, 200)
+    lost_info = clamp_text(lost_info, 200)
+
+    features_lines = (
+        wrap_text_chars(dummy_draw, f"特征：{features}", font_small, text_width)
+        if has_features
+        else []
+    )
+    lost_lines = (
+        wrap_text_chars(dummy_draw, f"走失：{lost_info}", font_small, text_width)
+        if has_lost
+        else []
+    )
         total_lines = len(features_lines) + len(lost_lines)
         desired_lines = max(min(total_lines + 1, max_text_lines), min_lines)
 
@@ -469,12 +479,11 @@ def render_poster(
     canvas.paste(img, (margin, photo_y))
 
     text_y = photo_y + img.size[1] + int(margin * 0.6) + photo_text_gap
-    ascent, descent = font_mid.getmetrics()
-    baseline_center_offset = (descent - ascent) / 2
     name_text = ellipsize_text(draw, f"名字：{name}", font_mid, text_width)
-    dot_cy = text_y + baseline_center_offset
-    name_line_w = info_dot_r * 2 + info_gap + measure_text(draw, name_text, font_mid)
-    name_line_x = max(margin, min(W - margin - name_line_w, image_center_x - name_line_w / 2))
+    name_bbox = draw.textbbox((0, text_y), name_text, font=font_mid)
+    name_center_y = (name_bbox[1] + name_bbox[3]) / 2
+    dot_cy = name_center_y
+    name_line_x = margin
     draw.ellipse(
         [name_line_x, dot_cy - info_dot_r, name_line_x + info_dot_r * 2, dot_cy + info_dot_r],
         fill=main_rgb,
@@ -483,9 +492,10 @@ def render_poster(
     text_y += name_line_h
 
     phone_text = ellipsize_text(draw, f"电话：{phone}", font_mid, text_width)
-    dot_cy = text_y + baseline_center_offset
-    phone_line_w = info_dot_r * 2 + info_gap + measure_text(draw, phone_text, font_mid)
-    phone_line_x = max(margin, min(W - margin - phone_line_w, image_center_x - phone_line_w / 2))
+    phone_bbox = draw.textbbox((0, text_y), phone_text, font=font_mid)
+    phone_center_y = (phone_bbox[1] + phone_bbox[3]) / 2
+    dot_cy = phone_center_y
+    phone_line_x = margin
     draw.ellipse(
         [phone_line_x, dot_cy - info_dot_r, phone_line_x + info_dot_r * 2, dot_cy + info_dot_r],
         fill=main_rgb,
@@ -510,30 +520,10 @@ def render_poster(
         features_lines = []
         lost_lines = limit_lines(lost_lines, available_lines, draw, font_small, text_width)
 
-    text_y = draw_centered_lines(
-        draw,
-        features_lines,
-        image_center_x,
-        text_y,
-        font_small,
-        "black",
-        line_height,
-        margin,
-        W - margin,
-    )
+    text_y = draw_lines(draw, features_lines, text_left, text_y, font_small, "black", line_height)
     if gap_between_blocks and lost_lines:
         text_y += gap_between_blocks
-    text_y = draw_centered_lines(
-        draw,
-        lost_lines,
-        image_center_x,
-        text_y,
-        font_small,
-        "black",
-        line_height,
-        margin,
-        W - margin,
-    )
+    text_y = draw_lines(draw, lost_lines, text_left, text_y, font_small, "black", line_height)
 
     reward_message = format_reward_text(reward)
     text_y += reward_gap
@@ -617,8 +607,8 @@ with st.sidebar:
     st.header("📝 填写内容")
     name = st.text_input("宠物名字", "小黄", max_chars=10, help="最多10个字")
     phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
-    features = st.text_area("特征描述", "左耳有缺口，穿红色衣服", max_chars=100, help="最多100个字")
-    lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=100, help="最多100个字")
+    features = st.text_area("特征描述", "左耳有缺口，穿红色衣服", max_chars=200, help="最多200个字")
+    lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=200, help="最多200个字")
     reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
 
     pet_photo = st.file_uploader(
