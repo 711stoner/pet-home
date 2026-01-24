@@ -681,6 +681,10 @@ if pet_photo:
 
     st.image(poster_bytes, width="stretch")
     btn_label = "下载 A4 打印版" if "打印" in scene_choice else "下载海报图片"
-    st.download_button(btn_label, data=poster_bytes, file_name="pet_poster.jpg")
+    left_btn, right_btn = st.columns(2)
+    with left_btn:
+        st.download_button(btn_label, data=poster_bytes, file_name="pet_poster.jpg", mime="image/jpeg", use_container_width=True)
+    with right_btn:
+        st.download_button("保存到相册", data=poster_bytes, file_name="pet_poster.jpg", mime="image/jpeg", use_container_width=True)
 else:
     st.info("请在左侧上传照片后生成海报。")
