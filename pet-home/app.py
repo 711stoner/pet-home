@@ -727,7 +727,7 @@ with st.sidebar:
 
     preview_cols = st.columns([4, 1])
     with preview_cols[0]:
-        preview_clicked = st.button("🎨 预览/更新海报", width="stretch")
+        preview_clicked = st.button("🎨 预览海报", width="stretch")
     with preview_cols[1]:
         components.html(
             """
