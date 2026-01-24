@@ -1,3 +1,4 @@
+import base64
 import gc
 import io
 import os
@@ -5,6 +6,7 @@ import textwrap
 import time
 
 import streamlit as st
+import streamlit.components.v1 as components
 from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
 
 from shared_config import (
@@ -34,6 +36,9 @@ st.markdown(
     [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
     [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }
     [data-testid="stFileUploaderDropzone"] button::after { content: "选择文件"; font-size: 14px; }
+    .mobile-tip { display: none; }
+    @media (max-width: 768px) { .mobile-tip { display: block; } }
+    .stImage img { pointer-events: auto !important; }
     button[kind="headerNoContext"],
     button[data-testid="stSidebarCollapse"],
     [data-testid="collapsedControl"],
@@ -763,12 +768,61 @@ if pet_photo:
         qr_bytes,
     )
 
-    st.image(poster_bytes, width="stretch")
+    st.image(poster_bytes, use_container_width=True)
+    st.markdown(
+        """
+        <div class="mobile-tip" style="background-color: #f0f7ff; border-left: 5px solid #2196f3; padding: 12px 14px; border-radius: 8px; margin: 10px 0;">
+            <p style="color: #0d47a1; font-size: 0.9rem; margin: 0;">
+                <b>📱 手机保存小技巧：</b><br>
+                • 推荐：<strong>长按上方海报</strong>，选择「存储到照片」。<br>
+                • 或者使用下方系统分享按钮保存到相册。
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     btn_label = "下载 A4 打印版" if "打印" in scene_choice else "下载海报图片"
     left_btn, right_btn = st.columns(2)
     with left_btn:
-        st.download_button(btn_label, data=poster_bytes, file_name="pet_poster.jpg", mime="image/jpeg", use_container_width=True)
+        st.download_button(
+            btn_label,
+            data=poster_bytes,
+            file_name="Lost_Pet_Poster.jpg",
+            mime="image/jpeg",
+            use_container_width=True,
+        )
     with right_btn:
-        st.download_button("保存到相册", data=poster_bytes, file_name="pet_poster.jpg", mime="image/jpeg", use_container_width=True)
+        poster_b64 = base64.b64encode(poster_bytes).decode("ascii")
+        components.html(
+            f"""
+            <div style="width:100%;">
+              <button id="shareBtn" style="width:100%;height:3em;border-radius:20px;border:0;background:#1E1E1E;color:#fff;font-size:0.95rem;cursor:pointer;">
+                保存到相册
+              </button>
+            </div>
+            <script>
+              const btn = document.getElementById("shareBtn");
+              btn.addEventListener("click", async () => {{
+                try {{
+                  const dataUrl = "data:image/jpeg;base64,{poster_b64}";
+                  const res = await fetch(dataUrl);
+                  const blob = await res.blob();
+                  const file = new File([blob], "Lost_Pet_Poster.jpg", {{ type: "image/jpeg" }});
+                  if (navigator.canShare && navigator.canShare({{ files: [file] }})) {{
+                    await navigator.share({{ files: [file], title: "寻宠启示生成器" }});
+                  }} else if (navigator.share) {{
+                    await navigator.share({{ title: "寻宠启示生成器", url: dataUrl }});
+                  }} else {{
+                    alert("此浏览器不支持系统分享，请长按上方图片保存。");
+                  }}
+                }} catch (e) {{
+                  alert("无法打开系统分享，请长按上方图片保存。");
+                }}
+              }});
+            </script>
+            """,
+            height=54,
+        )
 else:
     st.info("请在左侧上传照片后生成海报。")
