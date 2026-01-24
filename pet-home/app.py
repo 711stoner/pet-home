@@ -27,9 +27,18 @@ st.markdown(
     <style>
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
-    header {visibility: hidden;}
+    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); color: rgba(0,0,0,0); }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
-    button[kind="headerNoContext"] { visibility: visible !important; display: flex !important; z-index: 1002; }
+    button[kind="headerNoContext"],
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="stSidebarCollapse"],
+    [data-testid="stSidebarExpand"] {
+      visibility: visible !important;
+      display: flex !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
     @media (min-width: 769px) {
       [data-testid="collapsedControl"] { display: none !important; }
       [data-testid="stSidebarCollapsedControl"] { display: none !important; }
@@ -72,14 +81,16 @@ st.markdown(
         pointer-events: none;
       }
       h1 { font-size: 1.8rem !important; line-height: 1.2 !important; margin-top: 0 !important; }
-      [data-testid="collapsedControl"] { position: fixed !important; top: 0.75rem !important; left: 0.75rem !important; z-index: 1002; }
-      [data-testid="collapsedControl"] button,
+      [data-testid="collapsedControl"],
       button[kind="headerNoContext"] {
-        visibility: visible !important;
-        display: flex !important;
+        position: fixed !important;
+        top: 0.75rem !important;
+        left: 0.75rem !important;
+        z-index: 1002 !important;
         background: #1E1E1E !important;
         color: #FFFFFF !important;
         border: 0 !important;
+        filter: none !important;
       }
       section.main { margin-left: 0 !important; }
       [data-testid="stAppViewContainer"] { flex-direction: column !important; }
