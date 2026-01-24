@@ -33,6 +33,7 @@ st.markdown(
       [data-testid="collapsedControl"] { display: none !important; }
       [data-testid="stSidebarCollapsedControl"] { display: none !important; }
       [data-testid="stSidebarResizer"] { display: none !important; }
+      [data-testid="stSidebarNav"] { display: none !important; }
       section[data-testid="stSidebar"] { display: block !important; visibility: visible !important; transform: none !important; border-right: 0 !important; }
       section[data-testid="stSidebar"] > div { min-width: 260px !important; color: #111 !important; }
     }
@@ -40,7 +41,8 @@ st.markdown(
     @media (max-width: 768px) {
       .main .block-container { padding-top: 3.5rem !important; padding-left: 1rem !important; padding-right: 1rem !important; }
       [data-testid="stSidebarResizer"] { display: none !important; }
-      [data-testid="stSidebar"][aria-expanded="true"] {
+      [data-testid="stSidebar"][aria-expanded="true"],
+      [data-testid="stSidebar"][aria-expanded="false"] {
         position: relative !important;
         width: 100% !important;
         max-width: 100% !important;
@@ -50,13 +52,18 @@ st.markdown(
       }
       [data-testid="stSidebar"][aria-expanded="true"] label,
       [data-testid="stSidebar"][aria-expanded="true"] .stMarkdown,
-      [data-testid="stSidebar"][aria-expanded="true"] span { color: #EEEEEE !important; }
-      [data-testid="stSidebar"][aria-expanded="true"] img { max-width: 100px !important; margin: 0 auto 12px; display: block; }
+      [data-testid="stSidebar"][aria-expanded="true"] span,
+      [data-testid="stSidebar"][aria-expanded="false"] label,
+      [data-testid="stSidebar"][aria-expanded="false"] .stMarkdown,
+      [data-testid="stSidebar"][aria-expanded="false"] span { color: #EEEEEE !important; }
+      [data-testid="stSidebar"][aria-expanded="true"] img,
+      [data-testid="stSidebar"][aria-expanded="false"] img { max-width: 100px !important; margin: 0 auto 12px; display: block; }
       h1 { font-size: 1.8rem !important; line-height: 1.2 !important; margin-top: 0 !important; }
       [data-testid="collapsedControl"] { position: fixed !important; top: 0.75rem !important; left: 0.75rem !important; z-index: 1000; }
       [data-testid="collapsedControl"] button { background: #1E1E1E !important; color: #FFFFFF !important; border: 0 !important; }
       section.main { margin-left: 0 !important; }
       [data-testid="stAppViewContainer"] { flex-direction: column !important; }
+      [data-testid="stSidebarNav"] { display: none !important; }
     }
     </style>
     """,
