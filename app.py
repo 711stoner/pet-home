@@ -28,7 +28,6 @@ st.markdown(
     #MainMenu {visibility: hidden !important;}
     footer {visibility: hidden !important;}
     .stAppDeployButton {display: none !important;}
-    [data-testid="stToolbar"] {display: none !important;}
     [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     [data-testid="stFileUploaderDropzone"] div div small { display: none !important; }
@@ -50,6 +49,7 @@ st.markdown(
       [data-testid="stSidebarCollapsedControl"] { display: none !important; }
       [data-testid="stSidebarResizer"] { display: none !important; }
       [data-testid="stSidebarNav"] { display: none !important; }
+      [data-testid="stToolbar"] { display: none !important; }
       section[data-testid="stSidebar"] { display: block !important; visibility: visible !important; transform: none !important; border-right: 0 !important; }
       section[data-testid="stSidebar"] > div { min-width: 260px !important; color: #111 !important; }
     }
@@ -58,6 +58,7 @@ st.markdown(
       .main .block-container { padding-top: 3.5rem !important; padding-left: 1rem !important; padding-right: 1rem !important; }
       [data-testid="stSidebarResizer"],
       [data-testid="stSidebarNav"] { display: none !important; }
+      [data-testid="stToolbar"] { display: flex !important; }
       section[data-testid="stSidebar"] {
         position: fixed !important;
         top: 0;
