@@ -127,7 +127,7 @@ def clamp_text(text, max_len=200):
 def format_reward_text(raw_text):
     digits = "".join(ch for ch in raw_text if ch.isdigit())
     if digits:
-        amount = f"¥{int(digits):,}"
+        amount = f"{int(digits)}元"
         return f"提供线索或暂为收留，爱心酬谢：{amount}"
     return "提供线索或暂为收留，十分感谢"
 
@@ -625,7 +625,7 @@ with st.sidebar:
     phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
     features = st.text_area("特征描述", "左耳有缺口，穿红色衣服", max_chars=200, help="最多200个字")
     lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=200, help="最多200个字")
-    reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
+    reward = ""
 
     pet_photo = st.file_uploader(
         "上传宠物主图",
