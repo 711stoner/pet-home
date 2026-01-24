@@ -32,6 +32,18 @@ st.markdown(
     .mobile-tip { display: none; }
     @media (max-width: 768px) { .mobile-tip { display: block; } }
     .stImage img { pointer-events: auto !important; }
+    [data-testid="stFileUploader"] button {
+      background: #ff7a00 !important;
+      color: #ffffff !important;
+      border: 2px solid #ff7a00 !important;
+      box-shadow: 0 6px 16px rgba(255, 122, 0, 0.25) !important;
+      font-weight: 700 !important;
+    }
+    [data-testid="stFileUploader"] button:hover { filter: brightness(0.95); }
+    [data-testid="stFileUploaderDropzone"] {
+      border: 2px dashed rgba(255, 122, 0, 0.65) !important;
+      background: rgba(255, 122, 0, 0.08) !important;
+    }
     button[kind="headerNoContext"],
     button[data-testid="stSidebarCollapse"],
     [data-testid="collapsedControl"],

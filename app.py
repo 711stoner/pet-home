@@ -34,6 +34,18 @@ st.markdown(
     [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
     [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }
     [data-testid="stFileUploaderDropzone"] button::after { content: "选择文件"; font-size: 14px; }
+    [data-testid="stFileUploader"] button {
+      background: #ff7a00 !important;
+      color: #ffffff !important;
+      border: 2px solid #ff7a00 !important;
+      box-shadow: 0 6px 16px rgba(255, 122, 0, 0.25) !important;
+      font-weight: 700 !important;
+    }
+    [data-testid="stFileUploader"] button:hover { filter: brightness(0.95); }
+    [data-testid="stFileUploaderDropzone"] {
+      border: 2px dashed rgba(255, 122, 0, 0.65) !important;
+      background: rgba(255, 122, 0, 0.08) !important;
+    }
     .mobile-tip { display: none; }
     @media (max-width: 768px) { .mobile-tip { display: block; } }
     .stImage img { pointer-events: auto !important; }
@@ -780,7 +792,7 @@ if pet_photo:
         unsafe_allow_html=True,
     )
 
-    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "下载海报图片"
+    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "发送照片给他人"
     st.download_button(
         btn_label,
         data=poster_bytes,
