@@ -35,6 +35,9 @@ st.markdown(
     [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
     [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }
     [data-testid="stFileUploaderDropzone"] button::after { content: "选择文件"; font-size: 14px; }
+    [data-testid="collapsedControl"] { display: none !important; }
+    section[data-testid="stSidebar"] { display: block !important; visibility: visible !important; transform: none !important; }
+    section[data-testid="stSidebar"] > div { min-width: 260px !important; }
     </style>
     """,
     unsafe_allow_html=True,
