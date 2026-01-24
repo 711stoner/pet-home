@@ -32,7 +32,8 @@ st.markdown(
     .mobile-tip { display: none; }
     @media (max-width: 768px) { .mobile-tip { display: block; } }
     .stImage img { pointer-events: auto !important; }
-    [data-testid="stFileUploader"] button {
+    [data-testid="stFileUploader"] button,
+    .stButton>button {
       background: #ff7a00 !important;
       color: #ffffff !important;
       border: 2px solid #ff7a00 !important;

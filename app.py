@@ -34,7 +34,8 @@ st.markdown(
     [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
     [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }
     [data-testid="stFileUploaderDropzone"] button::after { content: "选择文件"; font-size: 14px; }
-    [data-testid="stFileUploader"] button {
+    [data-testid="stFileUploader"] button,
+    .stButton>button {
       background: #ff7a00 !important;
       color: #ffffff !important;
       border: 2px solid #ff7a00 !important;
