@@ -941,4 +941,24 @@ if pet_photo:
             height=54,
         )
 else:
-    st.info("请在左侧上传照片后生成海报。")
+    st.markdown(
+        """
+        <div style="text-align:center; margin: 24px 0 10px;">
+          <h1 style="color:#ff7a00; margin-bottom: 6px;">🐾 丢了么？丢了么！</h1>
+          <p style="color:#333; font-size: 1rem; margin: 0;">寻宠 / 寻物海报生成器</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.image(
+        "https://images.unsplash.com/photo-1581888227599-77981198520d?auto=format&fit=crop&q=80&w=1000",
+        use_container_width=True,
+    )
+    col_a, col_b, col_c = st.columns(3)
+    with col_a:
+        st.markdown("⚡️ **一键排版**")
+    with col_b:
+        st.markdown("🖨️ **高清画质**")
+    with col_c:
+        st.markdown("📱 **双模式支持**")
+    st.info("👈 手机用户请点击左上角箭头，展开侧边栏开始制作！")
