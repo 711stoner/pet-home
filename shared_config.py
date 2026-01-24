@@ -29,7 +29,7 @@ SCENE_CONFIG = {
         "content_scale": 0.045,
         "small_scale": 0.035,
         "margin_ratio": 0.05,
-        "image_ratio": 0.75,
+        "image_ratio": 0.88,
         "title_bar_ratio": 0.15,
         "qr_ratio": 0.18,
         "max_text_lines": 6,
