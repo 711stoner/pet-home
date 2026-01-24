@@ -1,3 +1,4 @@
+import base64
 import gc
 import io
 import os
@@ -802,20 +803,54 @@ if pet_photo:
             <p style="color: #0d47a1; font-size: 0.9rem; margin: 0;">
                 <b>📱 手机保存小技巧：</b><br>
                 • <b>推荐：</b>直接<strong>长按上方海报</strong>，选择「存储到照片」。<br>
-                • 或者点击下方按钮下载（iOS 用户需在“文件”中查看）。
+                • 或者点击下方「发送海报」通过系统分享保存。
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "发送照片"
-    st.download_button(
-        btn_label,
-        data=poster_bytes,
-        file_name="Lost_Pet_Poster.jpg",
-        mime="image/jpeg",
-        use_container_width=True,
-    )
+    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "下载海报图片"
+    left_btn, right_btn = st.columns(2)
+    with left_btn:
+        st.download_button(
+            btn_label,
+            data=poster_bytes,
+            file_name="Lost_Pet_Poster.jpg",
+            mime="image/jpeg",
+            use_container_width=True,
+        )
+    with right_btn:
+        poster_b64 = base64.b64encode(poster_bytes).decode("ascii")
+        components.html(
+            f"""
+            <div style="width:100%;">
+              <button id="shareBtn" style="width:100%;height:3em;border-radius:20px;border:0;background:#1E1E1E;color:#fff;font-size:0.95rem;cursor:pointer;">
+                发送海报
+              </button>
+            </div>
+            <script>
+              const btn = document.getElementById("shareBtn");
+              btn.addEventListener("click", async () => {{
+                try {{
+                  const dataUrl = "data:image/jpeg;base64,{poster_b64}";
+                  const res = await fetch(dataUrl);
+                  const blob = await res.blob();
+                  const file = new File([blob], "Lost_Pet_Poster.jpg", {{ type: "image/jpeg" }});
+                  if (navigator.canShare && navigator.canShare({{ files: [file] }})) {{
+                    await navigator.share({{ files: [file], title: "寻宠启示生成器" }});
+                  }} else if (navigator.share) {{
+                    await navigator.share({{ title: "寻宠启示生成器", url: dataUrl }});
+                  }} else {{
+                    alert("无法打开系统分享，请长按上方图片保存。");
+                  }}
+                }} catch (e) {{
+                  alert("无法打开系统分享，请长按上方图片保存。");
+                }}
+              }});
+            </script>
+            """,
+            height=54,
+        )
 else:
     st.info("请在左侧上传照片后生成海报。")
