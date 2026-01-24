@@ -669,7 +669,7 @@ def render_poster(
 st.title(f"🐾 {APP_TITLE}")
 
 if "first_run" not in st.session_state:
-    st.info("📱 手机用户请点击左上角的【 〉〉 】箭头展开输入框进行填写")
+    st.info("📱 手机用户请点击左上角的箭头符号展开输入框进行填写。")
     st.session_state["first_run"] = True
 
 if "preview_notice" not in st.session_state:
