@@ -18,8 +18,10 @@ from shared_config import (
     THEME_COLORS,
 )
 
+APP_TITLE = "丢了么-寻宠寻物海报生成器"
+
 st.set_page_config(
-    page_title=APP_TITLE,
+    page_title="丢了么-寻宠寻物海报生成器",
     layout="centered",
     initial_sidebar_state="collapsed",
     page_icon="https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png",
@@ -310,10 +312,26 @@ def validate_upload(uploaded_file, label):
         st.stop()
 
 
+def merge_two_images(img1_bytes, img2_bytes, gap=20):
+    img1 = safe_open_image(img1_bytes)
+    img2 = safe_open_image(img2_bytes)
+    target_h = min(img1.height, img2.height)
+    resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+    if img1.height != target_h:
+        img1 = img1.resize((int(img1.width * target_h / img1.height), target_h), resample)
+    if img2.height != target_h:
+        img2 = img2.resize((int(img2.width * target_h / img2.height), target_h), resample)
+    combined = Image.new("RGB", (img1.width + img2.width + gap, target_h), (255, 255, 255))
+    combined.paste(img1, (0, 0))
+    combined.paste(img2, (img1.width + gap, 0))
+    return combined
+
+
 @st.cache_data(show_spinner=False)
 def render_poster(
     scene_choice,
     main_color,
+    poster_title,
     name,
     phone,
     features,
@@ -516,7 +534,7 @@ def render_poster(
         image_bottom_limit = min(image_bottom_limit, qr_block_top - margin)
 
     draw.rectangle([0, 0, W, title_bar_h], fill=main_rgb)
-    draw.text((W / 2, title_bar_h / 2), "寻 宠 启 事", fill="white", font=font_title, anchor="mm")
+    draw.text((W / 2, title_bar_h / 2), poster_title, fill="white", font=font_title, anchor="mm")
 
     resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
     photo_y = title_bar_h + margin
@@ -693,6 +711,14 @@ st.markdown(
 )
 
 with st.sidebar:
+    mode_choice = st.radio("选择模式", ["🐶 寻宠启事", "👜 失物招领"])
+    is_lost_mode = mode_choice == "👜 失物招领"
+    name_label = "物品名称" if is_lost_mode else "宠物名字"
+    features_label = "物品特征" if is_lost_mode else "特征描述"
+    name_default = "黑色钱包" if is_lost_mode else "小黄"
+    features_default = "黑色皮夹，有身份证" if is_lost_mode else "左耳有缺口，穿红色衣服"
+    poster_title = "失 物 招 领" if is_lost_mode else "寻 宠 启 事"
+
     st.image("https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png", width=120)
     st.markdown("## 寻宠生成助手")
     st.divider()
@@ -708,14 +734,20 @@ with st.sidebar:
     main_color = THEME_COLORS[theme_label]
 
     st.header("📝 填写内容")
-    name = st.text_input("宠物名字", "小黄", max_chars=10, help="最多10个字")
+    name = st.text_input(name_label, name_default, max_chars=10, help="最多10个字")
     phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
-    features = st.text_area("特征描述", "左耳有缺口，穿红色衣服", max_chars=100, help="最多100个字")
+    features = st.text_area(features_label, features_default, max_chars=100, help="最多100个字")
     lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=100, help="最多100个字")
     reward = ""
 
     pet_photo = st.file_uploader(
         "上传宠物主图",
+        type=["jpg", "jpeg", "png"],
+        help=f"最大 {MAX_UPLOAD_MB}MB",
+    )
+    st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
+    pet_photo_2 = st.file_uploader(
+        "上传第二张照片 (选填)",
         type=["jpg", "jpeg", "png"],
         help=f"最大 {MAX_UPLOAD_MB}MB",
     )
@@ -795,13 +827,14 @@ with st.sidebar:
         st.session_state["preview_requested"] = True
 
 validate_upload(pet_photo, "宠物主图")
+validate_upload(pet_photo_2, "第二张照片")
 validate_upload(qr_code, "微信二维码")
 
 bad_hits = {}
 for label, value in {
-    "宠物名字": name,
+    name_label: name,
     "联系电话": phone,
-    "特征描述": features,
+    features_label: features,
     "走失详情": lost_info,
     "奖励金额": reward,
 }.items():
@@ -830,11 +863,18 @@ if pet_photo:
         with st.spinner("正在为您排版生成海报..."):
             time.sleep(0.2)
 
-    pet_bytes = pet_photo.getvalue()
+    if pet_photo_2:
+        merged = merge_two_images(pet_photo.getvalue(), pet_photo_2.getvalue())
+        buffer = io.BytesIO()
+        merged.save(buffer, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+        pet_bytes = buffer.getvalue()
+    else:
+        pet_bytes = pet_photo.getvalue()
     qr_bytes = qr_code.getvalue() if qr_code else None
     poster_bytes = render_poster(
         scene_choice,
         main_color,
+        poster_title,
         name,
         phone,
         features,
