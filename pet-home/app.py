@@ -730,6 +730,45 @@ with st.sidebar:
     preview_cols = st.columns([4, 1])
     with preview_cols[0]:
         preview_clicked = st.button("🎨 预览海报", width="stretch")
+        components.html(
+            """
+            <script>
+              if (window.parent && window.parent.innerWidth <= 768) {
+                const findPreviewBtn = () => {
+                  const btns = window.parent.document.querySelectorAll("button");
+                  for (const btn of btns) {
+                    if (btn.textContent && btn.textContent.includes("预览海报")) {
+                      return btn;
+                    }
+                  }
+                  return null;
+                };
+                const toggleSidebar = () => {
+                  const selectors = [
+                    '[data-testid="collapsedControl"] button',
+                    'button[data-testid="stSidebarCollapse"]',
+                    'button[data-testid="stSidebarExpand"]',
+                    'button[kind="headerNoContext"]'
+                  ];
+                  for (const selector of selectors) {
+                    const el = window.parent.document.querySelector(selector);
+                    if (el) { el.click(); return; }
+                  }
+                };
+                const bind = () => {
+                  const btn = findPreviewBtn();
+                  if (btn && !btn.dataset.boundPreviewToggle) {
+                    btn.dataset.boundPreviewToggle = "1";
+                    btn.addEventListener("click", () => setTimeout(toggleSidebar, 50));
+                  }
+                };
+                bind();
+                setTimeout(bind, 200);
+              }
+            </script>
+            """,
+            height=0,
+        )
     with preview_cols[1]:
         components.html(
             """
