@@ -28,13 +28,14 @@ st.markdown(
     #MainMenu {visibility: hidden !important;}
     footer {visibility: hidden !important;}
     .stAppDeployButton {display: none !important;}
-    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; }
+    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; pointer-events: auto !important; }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     [data-testid="stFileUploaderDropzone"] div div small { display: none !important; }
     [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
     [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }
     [data-testid="stFileUploaderDropzone"] button::after { content: "选择文件"; font-size: 14px; }
     button[kind="headerNoContext"],
+    button[data-testid="stSidebarCollapse"],
     [data-testid="collapsedControl"],
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="stSidebarCollapse"],
@@ -89,7 +90,8 @@ st.markdown(
       }
       h1 { font-size: 1.8rem !important; line-height: 1.2 !important; margin-top: 0 !important; }
       [data-testid="collapsedControl"],
-      button[kind="headerNoContext"] {
+      button[kind="headerNoContext"],
+      button[data-testid="stSidebarCollapse"] {
         position: fixed !important;
         top: 0.75rem !important;
         left: 0.75rem !important;
