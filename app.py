@@ -767,33 +767,51 @@ with st.sidebar:
             """
             <script>
               (function() {
-                if (window.innerWidth > 768) { return; }
-                const toggleSidebar = () => {
+                if (window.__sidebarToggleInit) { return; }
+                window.__sidebarToggleInit = true;
+                window.__toggleSidebar = () => {
                   const selectors = [
-                    '[data-testid="collapsedControl"] button',
+                    '[data-testid="stSidebarCollapse"]',
                     'button[data-testid="stSidebarCollapse"]',
+                    '[data-testid="collapsedControl"] button',
                     'button[data-testid="stSidebarExpand"]',
+                    '[data-testid="stSidebarExpand"]',
                     'button[kind="headerNoContext"]'
                   ];
                   for (const selector of selectors) {
                     const el = document.querySelector(selector);
                     if (el) { el.click(); return; }
                   }
+                  const sidebar = document.querySelector('section[data-testid="stSidebar"]');
+                  if (sidebar) {
+                    const buttons = sidebar.querySelectorAll("button");
+                    for (const btn of buttons) {
+                      const label = (btn.getAttribute("aria-label") || btn.innerText || "").toLowerCase();
+                      if (label.includes("close") || label.includes("collapse") || label.includes("收起") || label.includes("关闭")) {
+                        btn.click();
+                        return;
+                      }
+                    }
+                  }
                 };
-                const bind = () => {
+                window.__bindPreviewToggle = () => {
                   const btns = document.querySelectorAll("button");
                   for (const btn of btns) {
                     if (btn.textContent && btn.textContent.includes("预览海报")) {
                       if (!btn.dataset.previewToggleBound) {
                         btn.dataset.previewToggleBound = "1";
-                        btn.addEventListener("click", () => setTimeout(toggleSidebar, 50));
+                        btn.addEventListener("click", () => {
+                          if (window.innerWidth <= 768) {
+                            setTimeout(() => window.__toggleSidebar(), 50);
+                          }
+                        });
                       }
                       break;
                     }
                   }
                 };
-                bind();
-                setTimeout(bind, 200);
+                window.__bindPreviewToggle();
+                setTimeout(window.__bindPreviewToggle, 200);
               })();
             </script>
             """,
@@ -803,23 +821,11 @@ with st.sidebar:
         st.markdown(
             """
             <div style="display:flex;justify-content:center;align-items:center;height:3em;">
-              <button id="sidebarToggleBottom" style="width:3em;height:3em;border-radius:999px;border:0;background:#1E1E1E;color:#fff;cursor:pointer;">›</button>
+              <button id="sidebarToggleBottom" style="width:3em;height:3em;border-radius:999px;border:0;background:#1E1E1E;color:#fff;cursor:pointer;" onclick="window.__toggleSidebar && window.__toggleSidebar();">›</button>
             </div>
             <script>
-              const toggleSidebar = () => {
-                const selectors = [
-                  '[data-testid="collapsedControl"] button',
-                  'button[data-testid="stSidebarCollapse"]',
-                  'button[data-testid="stSidebarExpand"]',
-                  'button[kind="headerNoContext"]'
-                ];
-                for (const selector of selectors) {
-                  const el = document.querySelector(selector);
-                  if (el) { el.click(); return; }
-                }
-              };
               const btn = document.getElementById("sidebarToggleBottom");
-              if (btn) { btn.addEventListener("click", toggleSidebar); }
+              if (btn && window.__toggleSidebar) { btn.addEventListener("click", window.__toggleSidebar); }
             </script>
             """,
             unsafe_allow_html=True,
