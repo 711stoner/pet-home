@@ -19,7 +19,7 @@ from shared_config import (
 st.set_page_config(
     page_title=APP_TITLE,
     layout="centered",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="collapsed",
     page_icon="https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png",
 )
 st.markdown(
@@ -27,7 +27,7 @@ st.markdown(
     <style>
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
-    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); color: rgba(0,0,0,0); }
+    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     button[kind="headerNoContext"],
     [data-testid="collapsedControl"],
@@ -91,6 +91,8 @@ st.markdown(
         color: #FFFFFF !important;
         border: 0 !important;
         filter: none !important;
+        width: 40px !important;
+        height: 40px !important;
       }
       section.main { margin-left: 0 !important; }
       [data-testid="stAppViewContainer"] { flex-direction: column !important; }
