@@ -731,19 +731,11 @@ with st.sidebar:
     preview_cols = st.columns([4, 1])
     with preview_cols[0]:
         preview_clicked = st.button("🎨 预览海报", width="stretch")
-        components.html(
+        st.markdown(
             """
             <script>
-              if (window.parent && window.parent.innerWidth <= 768) {
-                const findPreviewBtn = () => {
-                  const btns = window.parent.document.querySelectorAll("button");
-                  for (const btn of btns) {
-                    if (btn.textContent && btn.textContent.includes("预览海报")) {
-                      return btn;
-                    }
-                  }
-                  return null;
-                };
+              (function() {
+                if (window.innerWidth > 768) { return; }
                 const toggleSidebar = () => {
                   const selectors = [
                     '[data-testid="collapsedControl"] button',
@@ -752,32 +744,36 @@ with st.sidebar:
                     'button[kind="headerNoContext"]'
                   ];
                   for (const selector of selectors) {
-                    const el = window.parent.document.querySelector(selector);
+                    const el = document.querySelector(selector);
                     if (el) { el.click(); return; }
                   }
                 };
                 const bind = () => {
-                  const btn = findPreviewBtn();
-                  if (btn && !btn.dataset.boundPreviewToggle) {
-                    btn.dataset.boundPreviewToggle = "1";
-                    btn.addEventListener("click", () => setTimeout(toggleSidebar, 50));
+                  const btns = document.querySelectorAll("button");
+                  for (const btn of btns) {
+                    if (btn.textContent && btn.textContent.includes("预览海报")) {
+                      if (!btn.dataset.previewToggleBound) {
+                        btn.dataset.previewToggleBound = "1";
+                        btn.addEventListener("click", () => setTimeout(toggleSidebar, 50));
+                      }
+                      break;
+                    }
                   }
                 };
                 bind();
                 setTimeout(bind, 200);
-              }
+              })();
             </script>
             """,
-            height=0,
+            unsafe_allow_html=True,
         )
     with preview_cols[1]:
-        components.html(
+        st.markdown(
             """
             <div style="display:flex;justify-content:center;align-items:center;height:3em;">
               <button id="sidebarToggleBottom" style="width:3em;height:3em;border-radius:999px;border:0;background:#1E1E1E;color:#fff;cursor:pointer;">›</button>
             </div>
             <script>
-              const btn = document.getElementById("sidebarToggleBottom");
               const toggleSidebar = () => {
                 const selectors = [
                   '[data-testid="collapsedControl"] button',
@@ -786,34 +782,18 @@ with st.sidebar:
                   'button[kind="headerNoContext"]'
                 ];
                 for (const selector of selectors) {
-                  const el = window.parent.document.querySelector(selector);
+                  const el = document.querySelector(selector);
                   if (el) { el.click(); return; }
                 }
               };
-              btn.addEventListener("click", toggleSidebar);
+              const btn = document.getElementById("sidebarToggleBottom");
+              if (btn) { btn.addEventListener("click", toggleSidebar); }
             </script>
             """,
-            height=60,
+            unsafe_allow_html=True,
         )
     if preview_clicked:
         st.session_state["preview_notice"] = True
-        components.html(
-            """
-            <script>
-              const selectors = [
-                '[data-testid="collapsedControl"] button',
-                'button[data-testid="stSidebarCollapse"]',
-                'button[data-testid="stSidebarExpand"]',
-                'button[kind="headerNoContext"]'
-              ];
-              for (const selector of selectors) {
-                const el = window.parent.document.querySelector(selector);
-                if (el) { el.click(); break; }
-              }
-            </script>
-            """,
-            height=0,
-        )
 
 validate_upload(pet_photo, "宠物主图")
 validate_upload(qr_code, "微信二维码")
