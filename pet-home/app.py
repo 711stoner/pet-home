@@ -16,7 +16,12 @@ from shared_config import (
     THEME_COLORS,
 )
 
-st.set_page_config(page_title=APP_TITLE, layout="centered")
+st.set_page_config(
+    page_title=APP_TITLE,
+    layout="centered",
+    initial_sidebar_state="expanded",
+    page_icon="https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png",
+)
 st.markdown(
     """
     <style>
@@ -596,6 +601,9 @@ st.markdown(
 )
 
 with st.sidebar:
+    st.image("https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png", width=120)
+    st.markdown("## 寻宠生成助手")
+    st.divider()
     st.header("📍 使用场景")
     scene_choice = st.selectbox("选择你要用在哪里", list(SCENE_CONFIG.keys()))
     conf = SCENE_CONFIG[scene_choice]
