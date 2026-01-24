@@ -29,6 +29,7 @@ st.markdown(
     footer {visibility: hidden;}
     header {visibility: hidden;}
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
+    button[kind="headerNoContext"] { visibility: visible !important; display: flex !important; z-index: 1002; }
     @media (min-width: 769px) {
       [data-testid="collapsedControl"] { display: none !important; }
       [data-testid="stSidebarCollapsedControl"] { display: none !important; }
@@ -47,23 +48,19 @@ st.markdown(
         top: 0;
         left: 0;
         height: 100vh !important;
+        width: 85vw !important;
+        max-width: 85vw !important;
         background-color: #1E1E1E !important;
         color: #FFFFFF !important;
         border-right: 0 !important;
         box-shadow: none !important;
+        transform: translateX(-100%) !important;
+        transition: none !important;
         z-index: 1001;
       }
       section[data-testid="stSidebar"][aria-expanded="true"] {
-        width: 78% !important;
-        max-width: 78% !important;
         transform: translateX(0) !important;
         box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35) !important;
-      }
-      section[data-testid="stSidebar"][aria-expanded="false"] {
-        width: 0 !important;
-        min-width: 0 !important;
-        transform: translateX(-100%) !important;
-        box-shadow: none !important;
       }
       section[data-testid="stSidebar"][aria-expanded="false"] * { visibility: hidden !important; }
       section[data-testid="stSidebar"] label,
@@ -71,12 +68,19 @@ st.markdown(
       section[data-testid="stSidebar"] span { color: #EEEEEE !important; }
       section[data-testid="stSidebar"] img { max-width: 100px !important; margin: 0 auto 12px; display: block; }
       section[data-testid="stSidebar"][aria-expanded="true"] ~ section.main {
-        filter: blur(2px);
+        filter: blur(5px);
         pointer-events: none;
       }
       h1 { font-size: 1.8rem !important; line-height: 1.2 !important; margin-top: 0 !important; }
-      [data-testid="collapsedControl"] { position: fixed !important; top: 0.75rem !important; left: 0.75rem !important; z-index: 1000; }
-      [data-testid="collapsedControl"] button { background: #1E1E1E !important; color: #FFFFFF !important; border: 0 !important; }
+      [data-testid="collapsedControl"] { position: fixed !important; top: 0.75rem !important; left: 0.75rem !important; z-index: 1002; }
+      [data-testid="collapsedControl"] button,
+      button[kind="headerNoContext"] {
+        visibility: visible !important;
+        display: flex !important;
+        background: #1E1E1E !important;
+        color: #FFFFFF !important;
+        border: 0 !important;
+      }
       section.main { margin-left: 0 !important; }
       [data-testid="stAppViewContainer"] { flex-direction: column !important; }
     }
