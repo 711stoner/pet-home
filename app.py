@@ -749,6 +749,15 @@ with st.sidebar:
         )
     if preview_clicked:
         st.session_state["preview_notice"] = True
+        components.html(
+            """
+            <script>
+              const topToggle = window.parent.document.querySelector('[data-testid="collapsedControl"] button');
+              if (topToggle) { topToggle.click(); }
+            </script>
+            """,
+            height=0,
+        )
 
 validate_upload(pet_photo, "宠物主图")
 validate_upload(qr_code, "微信二维码")
@@ -776,7 +785,7 @@ if st.session_state["preview_notice"]:
         st.markdown("[⬇️ 跳到预览](#preview)")
         st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
     else:
-        st.info("请先上传宠物主图后再预览。")
+        st.info("正在生成中，请稍后。")
     st.session_state["preview_notice"] = False
 
 if pet_photo:

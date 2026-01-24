@@ -672,8 +672,10 @@ if "first_run" not in st.session_state:
     st.info("📱 手机用户请点击左上角的箭头符号展开输入框进行填写。")
     st.session_state["first_run"] = True
 
-if "preview_notice" not in st.session_state:
-    st.session_state["preview_notice"] = False
+if "preview_requested" not in st.session_state:
+    st.session_state["preview_requested"] = False
+if "scroll_to_preview" not in st.session_state:
+    st.session_state["scroll_to_preview"] = False
 
 st.markdown(
     """
@@ -745,7 +747,16 @@ with st.sidebar:
             height=60,
         )
     if preview_clicked:
-        st.session_state["preview_notice"] = True
+        st.session_state["preview_requested"] = True
+        components.html(
+            """
+            <script>
+              const topToggle = window.parent.document.querySelector('[data-testid="collapsedControl"] button');
+              if (topToggle) { topToggle.click(); }
+            </script>
+            """,
+            height=0,
+        )
 
 validate_upload(pet_photo, "宠物主图")
 validate_upload(qr_code, "微信二维码")
@@ -767,17 +778,18 @@ if bad_hits:
     st.error(f"内容包含违规词汇，请修改：{', '.join(words)}")
     st.stop()
 
-if st.session_state["preview_notice"]:
+if st.session_state["preview_requested"]:
     if pet_photo:
-        st.success("✅ 海报生成成功！请下滑查看预览并长按保存。")
-        st.markdown("[⬇️ 跳到预览](#preview)")
-        st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
+        st.session_state["scroll_to_preview"] = True
     else:
-        st.info("请先上传宠物主图后再预览。")
-    st.session_state["preview_notice"] = False
+        st.info("正在生成中，请稍后。")
+    st.session_state["preview_requested"] = False
 
 if pet_photo:
     st.markdown('<div id="preview"></div>', unsafe_allow_html=True)
+    if st.session_state["scroll_to_preview"]:
+        st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
+        st.session_state["scroll_to_preview"] = False
     if preview_clicked:
         with st.spinner("正在为您排版生成海报..."):
             time.sleep(0.2)
