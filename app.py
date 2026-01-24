@@ -333,21 +333,6 @@ def validate_upload(uploaded_file, label):
         st.stop()
 
 
-def merge_two_images(img1_bytes, img2_bytes, gap=20):
-    img1 = safe_open_image(img1_bytes)
-    img2 = safe_open_image(img2_bytes)
-    target_h = min(img1.height, img2.height)
-    resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
-    if img1.height != target_h:
-        img1 = img1.resize((int(img1.width * target_h / img1.height), target_h), resample)
-    if img2.height != target_h:
-        img2 = img2.resize((int(img2.width * target_h / img2.height), target_h), resample)
-    combined = Image.new("RGB", (img1.width + img2.width + gap, target_h), (255, 255, 255))
-    combined.paste(img1, (0, 0))
-    combined.paste(img2, (img1.width + gap, 0))
-    return combined
-
-
 @st.cache_data(show_spinner=False)
 def render_poster(
     scene_choice,
@@ -747,12 +732,6 @@ with st.sidebar:
         help=f"最大 {MAX_UPLOAD_MB}MB",
     )
     st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
-    pet_photo_2 = st.file_uploader(
-        "上传第二张照片 (选填)",
-        type=["jpg", "jpeg", "png"],
-        help=f"最大 {MAX_UPLOAD_MB}MB",
-    )
-    st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
     qr_code = st.file_uploader(
         "上传微信二维码 (选填)",
         type=["jpg", "jpeg", "png"],
@@ -834,7 +813,6 @@ with st.sidebar:
         st.session_state["preview_notice"] = True
 
 validate_upload(pet_photo, "宠物主图")
-validate_upload(pet_photo_2, "第二张照片")
 validate_upload(qr_code, "微信二维码")
 
 bad_hits = {}
@@ -869,13 +847,7 @@ if pet_photo:
         with st.spinner("正在为您排版生成海报..."):
             time.sleep(0.2)
 
-    if pet_photo_2:
-        merged = merge_two_images(pet_photo.getvalue(), pet_photo_2.getvalue())
-        buffer = io.BytesIO()
-        merged.save(buffer, format="JPEG", quality=JPEG_QUALITY, optimize=True)
-        pet_bytes = compress_image_bytes(buffer.getvalue(), max_width=1000)
-    else:
-        pet_bytes = compress_image_bytes(pet_photo.getvalue(), max_width=1000)
+    pet_bytes = compress_image_bytes(pet_photo.getvalue(), max_width=1000)
     qr_bytes = compress_image_bytes(qr_code.getvalue(), max_width=1000) if qr_code else None
     poster_bytes = render_poster(
         scene_choice,
