@@ -724,7 +724,7 @@ with st.sidebar:
     phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
     features = st.text_area(features_label, features_default, max_chars=200, help="最多200个字")
     lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=200, help="最多200个字")
-    reward = ""
+    reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
 
     pet_photo = st.file_uploader(
         "上传宠物主图",
