@@ -5,6 +5,7 @@ import textwrap
 import time
 
 import streamlit as st
+import streamlit.components.v1 as components
 from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
 
 from shared_config import (
@@ -726,7 +727,25 @@ with st.sidebar:
     )
     st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
 
-    preview_clicked = st.button("🎨 预览/更新海报", width="stretch")
+    preview_cols = st.columns([4, 1])
+    with preview_cols[0]:
+        preview_clicked = st.button("🎨 预览/更新海报", width="stretch")
+    with preview_cols[1]:
+        components.html(
+            """
+            <div style="display:flex;justify-content:center;align-items:center;height:3em;">
+              <button id="sidebarToggleBottom" style="width:3em;height:3em;border-radius:999px;border:0;background:#1E1E1E;color:#fff;cursor:pointer;">›</button>
+            </div>
+            <script>
+              const btn = document.getElementById("sidebarToggleBottom");
+              btn.addEventListener("click", () => {
+                const topToggle = window.parent.document.querySelector('[data-testid="collapsedControl"] button');
+                if (topToggle) { topToggle.click(); }
+              });
+            </script>
+            """,
+            height=60,
+        )
     if preview_clicked:
         st.session_state["preview_notice"] = True
 
