@@ -477,8 +477,10 @@ def render_poster(
         img_max_h = max(min_img_h, img_max_h - deficit)
 
     target_w = W - margin * 2
-    img = ImageOps.fit(img, (target_w, img_max_h), method=resample, centering=(0.5, 0.5))
-    canvas.paste(img, (margin, photo_y))
+    img = ImageOps.contain(img, (target_w, img_max_h), method=resample)
+    img_x = margin + (target_w - img.size[0]) // 2
+    img_y = photo_y + (img_max_h - img.size[1]) // 2
+    canvas.paste(img, (int(img_x), int(img_y)))
 
     text_y = photo_y + img.size[1] + int(margin * 0.6) + photo_text_gap
     name_text = ellipsize_text(draw, f"名字：{name}", font_mid, text_width)
