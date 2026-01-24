@@ -30,8 +30,9 @@ st.markdown(
     header {visibility: hidden;}
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     [data-testid="collapsedControl"] { display: none !important; }
+    [data-testid="stSidebarResizer"] { display: none !important; }
     section[data-testid="stSidebar"] { display: block !important; visibility: visible !important; transform: none !important; }
-    section[data-testid="stSidebar"] > div { min-width: 260px !important; }
+    section[data-testid="stSidebar"] > div { min-width: 260px !important; color: #111 !important; }
     </style>
     """,
     unsafe_allow_html=True,
