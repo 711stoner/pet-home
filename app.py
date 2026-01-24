@@ -17,7 +17,7 @@ from shared_config import (
 )
 
 st.set_page_config(
-    page_title="寻宠启事全场景版",
+    page_title="寻宠启示生成器",
     layout="centered",
     initial_sidebar_state="auto",
     page_icon="https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png",

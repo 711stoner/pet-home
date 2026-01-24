@@ -1,4 +1,4 @@
-APP_TITLE = "寻宠启事全场景版"
+APP_TITLE = "寻宠启示生成器"
 
 THEME_COLORS = {
     "红色": "#ff3b30",
