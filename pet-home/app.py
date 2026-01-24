@@ -30,8 +30,9 @@ st.markdown(
     header {visibility: hidden;}
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     [data-testid="collapsedControl"] { display: none !important; }
+    [data-testid="stSidebarCollapsedControl"] { display: none !important; }
     [data-testid="stSidebarResizer"] { display: none !important; }
-    section[data-testid="stSidebar"] { display: block !important; visibility: visible !important; transform: none !important; }
+    section[data-testid="stSidebar"] { display: block !important; visibility: visible !important; transform: none !important; border-right: 0 !important; }
     section[data-testid="stSidebar"] > div { min-width: 260px !important; color: #111 !important; }
     </style>
     """,
@@ -609,7 +610,10 @@ with st.sidebar:
     st.markdown("## 寻宠生成助手")
     st.divider()
     st.header("📍 使用场景")
-    scene_choice = st.selectbox("选择你要用在哪里", list(SCENE_CONFIG.keys()))
+    scene_options = list(SCENE_CONFIG.keys())
+    default_scene = "手机长图 (社媒)"
+    default_index = scene_options.index(default_scene) if default_scene in scene_options else 0
+    scene_choice = st.selectbox("选择你要用在哪里", scene_options, index=default_index)
     conf = SCENE_CONFIG[scene_choice]
 
     st.header("🎨 主题设置")

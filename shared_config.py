@@ -23,18 +23,7 @@ SCENE_CONFIG = {
         "qr_ratio": 0.18,
         "max_text_lines": 10,
     },
-    "朋友圈/微信群 (正方形)": {
-        "size": (1200, 1200),
-        "title_scale": 0.09,
-        "content_scale": 0.045,
-        "small_scale": 0.035,
-        "margin_ratio": 0.05,
-        "image_ratio": 0.92,
-        "title_bar_ratio": 0.15,
-        "qr_ratio": 0.18,
-        "max_text_lines": 6,
-    },
-    "手机长图 (小红书/社媒)": {
+    "手机长图 (社媒)": {
         "size": (1080, 1920),
         "title_scale": 0.085,
         "content_scale": 0.042,
