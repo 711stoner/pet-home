@@ -812,7 +812,7 @@ if pet_photo:
         unsafe_allow_html=True,
     )
 
-    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "发送照片给他人"
+    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "发送照片"
     st.download_button(
         btn_label,
         data=poster_bytes,
