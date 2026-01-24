@@ -739,10 +739,19 @@ with st.sidebar:
             </div>
             <script>
               const btn = document.getElementById("sidebarToggleBottom");
-              btn.addEventListener("click", () => {
-                const topToggle = window.parent.document.querySelector('[data-testid="collapsedControl"] button');
-                if (topToggle) { topToggle.click(); }
-              });
+              const toggleSidebar = () => {
+                const selectors = [
+                  '[data-testid="collapsedControl"] button',
+                  'button[data-testid="stSidebarCollapse"]',
+                  'button[data-testid="stSidebarExpand"]',
+                  'button[kind="headerNoContext"]'
+                ];
+                for (const selector of selectors) {
+                  const el = window.parent.document.querySelector(selector);
+                  if (el) { el.click(); return; }
+                }
+              };
+              btn.addEventListener("click", toggleSidebar);
             </script>
             """,
             height=60,
@@ -752,8 +761,16 @@ with st.sidebar:
         components.html(
             """
             <script>
-              const topToggle = window.parent.document.querySelector('[data-testid="collapsedControl"] button');
-              if (topToggle) { topToggle.click(); }
+              const selectors = [
+                '[data-testid="collapsedControl"] button',
+                'button[data-testid="stSidebarCollapse"]',
+                'button[data-testid="stSidebarExpand"]',
+                'button[kind="headerNoContext"]'
+              ];
+              for (const selector of selectors) {
+                const el = window.parent.document.querySelector(selector);
+                if (el) { el.click(); break; }
+              }
             </script>
             """,
             height=0,
