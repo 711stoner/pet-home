@@ -1071,4 +1071,3 @@ else:
         st.markdown("🖨️ **高清画质**")
     with col_c:
         st.markdown("📱 **双模式支持**")
-    st.info("👈 手机用户请点击左上角箭头，展开侧边栏开始制作！")
