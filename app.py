@@ -1057,9 +1057,18 @@ if pet_photo:
 else:
     st.markdown(
         """
-        <div style="text-align:center; margin: 12px 0 10px;">
-          <p style="color:#333; font-size: 1rem; margin: 0;">寻宠 / 寻物海报生成器</p>
+        <div class="landing-subtitle">
+          寻宠 / 寻物海报生成器
         </div>
+        <style>
+          .landing-subtitle {
+            text-align: center;
+            margin: 12px 0 10px;
+            color: #333;
+            font-size: 1rem;
+            width: 100%;
+          }
+        </style>
         """,
         unsafe_allow_html=True,
     )
