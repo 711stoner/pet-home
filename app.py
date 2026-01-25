@@ -859,8 +859,9 @@ with st.sidebar:
     theme_label = st.selectbox("主题色", list(THEME_COLORS.keys()))
     main_color = THEME_COLORS[theme_label]
 
+    pet_photo_label = "上传物品主图" if is_lost_mode else "上传宠物主图"
     pet_photo = st.file_uploader(
-        "上传宠物主图",
+        pet_photo_label,
         type=["jpg", "jpeg", "png"],
         help=f"最大 {MAX_UPLOAD_MB}MB",
     )
