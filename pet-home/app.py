@@ -347,6 +347,7 @@ def render_poster(
     scene_choice,
     main_color,
     poster_title,
+    name_prefix,
     name,
     phone,
     features,
@@ -589,7 +590,7 @@ def render_poster(
     text_y = photo_y + img.size[1] + int(margin * 0.6) + photo_text_gap
     ascent, descent = font_mid.getmetrics()
     baseline_center_offset = (descent - ascent) / 2
-    name_text = ellipsize_text(draw, f"名字：{name}", font_mid, text_width)
+    name_text = ellipsize_text(draw, f"{name_prefix}：{name}", font_mid, text_width)
     dot_cy = text_y + baseline_center_offset
     name_line_w = info_dot_r * 2 + info_gap + measure_text(draw, name_text, font_mid)
     name_line_x = max(margin, min(W - margin - name_line_w, image_center_x - name_line_w / 2))
@@ -772,6 +773,7 @@ with st.sidebar:
     name_default = "黑色钱包" if is_lost_mode else "小黄"
     features_default = "黑色皮夹，有身份证" if is_lost_mode else "左耳有缺口，穿红色衣服"
     poster_title = "失 物 招 领" if is_lost_mode else "寻 宠 启 事"
+    name_prefix = "物品" if is_lost_mode else "名字"
 
     st.divider()
     st.header("📍 使用场景")
@@ -907,6 +909,7 @@ if pet_photo:
         scene_choice,
         main_color,
         poster_title,
+        name_prefix,
         name,
         phone,
         features,
