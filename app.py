@@ -1066,11 +1066,11 @@ else:
     )
     col_a, col_b, col_c = st.columns(3)
     with col_a:
-        st.markdown("⚡️ **一键排版**")
+        st.markdown('<div style="text-align:center;">⚡️ **一键排版**</div>', unsafe_allow_html=True)
     with col_b:
-        st.markdown("🖨️ **高清画质**")
+        st.markdown('<div style="text-align:center;">🖨️ **高清画质**</div>', unsafe_allow_html=True)
     with col_c:
-        st.markdown("📱 **双模式支持**")
+        st.markdown('<div style="text-align:center;">📱 **双模式支持**</div>', unsafe_allow_html=True)
     st.markdown(
         """
         <div style="text-align:center; margin: 12px 0 6px;">
