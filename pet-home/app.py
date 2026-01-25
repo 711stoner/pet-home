@@ -804,10 +804,7 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {
   font-weight: 700;
   justify-content: center;
 }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:nth-child(1) {
-  background: #ff7a00;
-  border-color: #ff7a00;
-}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:nth-child(1),
 section[data-testid="stSidebar"] [data-testid="stRadio"] label:nth-child(2) {
   background: #1e88e5;
   border-color: #1e88e5;
