@@ -754,8 +754,6 @@ with st.sidebar:
     features_default = "黑色皮夹，有身份证" if is_lost_mode else "左耳有缺口，穿红色衣服"
     poster_title = "失 物 招 领" if is_lost_mode else "寻 宠 启 事"
 
-    st.image("https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png", width=120)
-    st.markdown("## 寻宠生成助手")
     st.divider()
     st.header("📍 使用场景")
     scene_options = list(SCENE_CONFIG.keys())
