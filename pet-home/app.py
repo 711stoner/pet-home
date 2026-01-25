@@ -706,63 +706,6 @@ def render_poster(
 
 
 st.title(f"🐾 {APP_TITLE}")
-theme_choice = st.radio(
-    "主题模式",
-    ["跟随系统", "浅色", "深色"],
-    horizontal=True,
-)
-theme_value = "auto" if theme_choice == "跟随系统" else "dark" if theme_choice == "深色" else "light"
-st.markdown(
-    f"""
-    <style>
-    :root {{
-      --app-bg-light: #f8f9fb;
-      --app-bg-dark: #0f1116;
-      --app-text-light: #111827;
-      --app-text-dark: #e5e7eb;
-      --card-light: #ffffff;
-      --card-dark: #171a21;
-    }}
-    [data-theme="light"] {{
-      --app-bg: var(--app-bg-light);
-      --app-text: var(--app-text-light);
-      --card-bg: var(--card-light);
-    }}
-    [data-theme="dark"] {{
-      --app-bg: var(--app-bg-dark);
-      --app-text: var(--app-text-dark);
-      --card-bg: var(--card-dark);
-    }}
-    html, body, [data-testid="stAppViewContainer"], section[data-testid="stSidebar"] {{
-      background-color: var(--app-bg) !important;
-      color: var(--app-text) !important;
-    }}
-    [data-testid="stSidebar"] .stMarkdown, [data-testid="stSidebar"] label {{
-      color: var(--app-text) !important;
-    }}
-    </style>
-    <script>
-      (function() {{
-        const mode = "{theme_value}";
-        const applyTheme = (value) => {{
-          document.documentElement.setAttribute("data-theme", value);
-        }};
-        if (mode === "auto") {{
-          const media = window.matchMedia("(prefers-color-scheme: dark)");
-          applyTheme(media.matches ? "dark" : "light");
-          if (media.addEventListener) {{
-            media.addEventListener("change", (e) => applyTheme(e.matches ? "dark" : "light"));
-          }} else if (media.addListener) {{
-            media.addListener((e) => applyTheme(e.matches ? "dark" : "light"));
-          }}
-        }} else {{
-          applyTheme(mode);
-        }}
-      }})();
-    </script>
-    """,
-    unsafe_allow_html=True,
-)
 
 if "first_run" not in st.session_state:
     st.markdown(
