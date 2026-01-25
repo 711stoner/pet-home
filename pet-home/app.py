@@ -131,6 +131,39 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+st.markdown(
+    """
+    <script>
+      (function() {
+        if (window.__mobileSidebarInit) { return; }
+        window.__mobileSidebarInit = true;
+        const tryCollapse = () => {
+          if (window.innerWidth > 768) { return false; }
+          const sidebar = document.querySelector('section[data-testid="stSidebar"]');
+          if (!sidebar) { return false; }
+          if (sidebar.getAttribute("aria-expanded") === "true") {
+            const btn = document.querySelector('button[data-testid="stSidebarCollapse"]')
+              || document.querySelector('[data-testid="collapsedControl"] button')
+              || document.querySelector('button[kind="headerNoContext"]');
+            if (btn) { btn.click(); return true; }
+            sidebar.setAttribute("aria-expanded", "false");
+            sidebar.style.transform = "translateX(-100%)";
+            return true;
+          }
+          return false;
+        };
+        if (!tryCollapse()) {
+          const observer = new MutationObserver(() => {
+            if (tryCollapse()) { observer.disconnect(); }
+          });
+          observer.observe(document.body, { childList: true, subtree: true });
+          setTimeout(() => observer.disconnect(), 5000);
+        }
+      })();
+    </script>
+    """,
+    unsafe_allow_html=True,
+)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_PATH = os.path.join(BASE_DIR, "myfont.ttf")
