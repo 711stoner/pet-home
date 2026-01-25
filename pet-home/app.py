@@ -802,7 +802,9 @@ with st.sidebar:
     name = st.text_input(name_label, name_default, max_chars=10, help="最多10个字")
     phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
     features = st.text_area(features_label, features_default, max_chars=100, help="最多100个字")
-    lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=100, help="最多100个字")
+    lost_label = "丢失详情" if is_lost_mode else "走失详情"
+    lost_default = "2026年1月20日，于XX小区北门附近丢失。" if is_lost_mode else "2026年1月20日，于XX小区北门附近走失。"
+    lost_info = st.text_area(lost_label, lost_default, max_chars=100, help="最多100个字")
     reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
 
     preview_clicked = st.button("🎨 预览海报", width="stretch")
