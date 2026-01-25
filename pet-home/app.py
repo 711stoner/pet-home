@@ -24,7 +24,7 @@ st.set_page_config(
     page_title="丢了么-寻宠寻物海报生成器",
     layout="centered",
     initial_sidebar_state="collapsed",
-    page_icon="https://raw.githubusercontent.com/711stoner/pet-home/main/icon.png",
+    page_icon="https://raw.githubusercontent.com/711stoner/pet-home/main/assets/logo.png",
 )
 st.markdown(
     """
