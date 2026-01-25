@@ -716,6 +716,31 @@ st.markdown(
   .stTextInput input, .stTextArea textarea, .stSelectbox select { font-size: 16px; }
   .stDownloadButton button { width: 100%; }
 }
+section[data-testid="stSidebar"] [data-testid="stRadio"] > div {
+  display: flex;
+  gap: 0.6rem;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label {
+  flex: 1;
+  margin: 0;
+  border-radius: 999px;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid transparent;
+  color: #ffffff;
+  font-weight: 700;
+  justify-content: center;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:nth-child(1) {
+  background: #ff7a00;
+  border-color: #ff7a00;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:nth-child(2) {
+  background: #1e88e5;
+  border-color: #1e88e5;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
 </style>
 """,
     unsafe_allow_html=True,
