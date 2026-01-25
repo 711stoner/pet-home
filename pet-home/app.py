@@ -310,6 +310,7 @@ def validate_upload(uploaded_file, label, key):
     file_sig = f"{uploaded_file.name}:{uploaded_file.size}"
     sig_key = f"upload_sig_{key}"
     bytes_key = f"upload_bytes_{key}"
+    done_key = f"upload_done_{key}"
     if st.session_state.get(sig_key) == file_sig and st.session_state.get(bytes_key):
         return st.session_state[bytes_key]
     progress = st.progress(0)
@@ -330,6 +331,9 @@ def validate_upload(uploaded_file, label, key):
     progress.empty()
     st.session_state[sig_key] = file_sig
     st.session_state[bytes_key] = data
+    if st.session_state.get(done_key) != file_sig:
+        st.success(f"{label}上传完成（{size_mb:.1f}MB）")
+        st.session_state[done_key] = file_sig
     return data
 
 
