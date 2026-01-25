@@ -806,6 +806,9 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {
   section[data-testid="stSidebar"] [data-testid="stRadio"] label {
     color: #ffffff !important;
   }
+  section[data-testid="stSidebar"] [data-testid="stRadio"] label span {
+    color: #ffffff !important;
+  }
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
   border-color: #1e88e5;
