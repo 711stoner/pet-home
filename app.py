@@ -722,6 +722,25 @@ if "first_run" not in st.session_state:
         unsafe_allow_html=True,
     )
     st.session_state["first_run"] = True
+    st.markdown(
+        """
+        <script>
+          (function() {
+            if (window.innerWidth > 768) { return; }
+            const sidebar = document.querySelector('section[data-testid="stSidebar"]');
+            if (sidebar) {
+              sidebar.setAttribute("aria-expanded", "false");
+              sidebar.style.transform = "translateX(-100%)";
+            }
+            const btn = document.querySelector('button[data-testid="stSidebarCollapse"]')
+              || document.querySelector('[data-testid="collapsedControl"] button')
+              || document.querySelector('button[kind="headerNoContext"]');
+            if (btn) { btn.click(); }
+          })();
+        </script>
+        """,
+        unsafe_allow_html=True,
+    )
 
 if "preview_notice" not in st.session_state:
     st.session_state["preview_notice"] = False
