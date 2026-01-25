@@ -708,7 +708,7 @@ def render_poster(
     return data
 
 
-st.title(f"🐾 {APP_TITLE}")
+st.title(APP_TITLE)
 
 if "first_run" not in st.session_state:
     st.markdown(
