@@ -752,9 +752,12 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked
   border-color: #1e88e5;
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label input {
-  accent-color: #1e88e5;
-  transform: scale(1.2);
-  margin-right: 0.4rem;
+  accent-color: #000000;
+  transform: scale(1.25);
+  margin-right: 0.45rem;
+  background-color: #ffffff;
+  outline: 2px solid #000000;
+  outline-offset: 1px;
 }
 </style>
 """,
