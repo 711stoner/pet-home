@@ -787,76 +787,61 @@ with st.sidebar:
     )
     st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
 
-    preview_cols = st.columns([4, 1])
-    with preview_cols[0]:
-        preview_clicked = st.button("🎨 预览海报", width="stretch")
-        st.markdown(
-            """
-            <script>
-              (function() {
-                if (window.__sidebarToggleInit) { return; }
-                window.__sidebarToggleInit = true;
-                window.__toggleSidebar = () => {
-                  const selectors = [
-                    '[data-testid="stSidebarCollapse"]',
-                    'button[data-testid="stSidebarCollapse"]',
-                    '[data-testid="collapsedControl"] button',
-                    'button[data-testid="stSidebarExpand"]',
-                    '[data-testid="stSidebarExpand"]',
-                    'button[kind="headerNoContext"]'
-                  ];
-                  for (const selector of selectors) {
-                    const el = document.querySelector(selector);
-                    if (el) { el.click(); return; }
-                  }
-                  const sidebar = document.querySelector('section[data-testid="stSidebar"]');
-                  if (sidebar) {
-                    const buttons = sidebar.querySelectorAll("button");
-                    for (const btn of buttons) {
-                      const label = (btn.getAttribute("aria-label") || btn.innerText || "").toLowerCase();
-                      if (label.includes("close") || label.includes("collapse") || label.includes("收起") || label.includes("关闭")) {
-                        btn.click();
-                        return;
+    preview_clicked = st.button("🎨 预览海报", width="stretch")
+    st.markdown(
+        """
+        <script>
+          (function() {
+            if (window.__previewCollapseInit) { return; }
+            window.__previewCollapseInit = true;
+            const collapseSidebar = () => {
+              const selectors = [
+                'button[data-testid="stSidebarCollapse"]',
+                '[data-testid="collapsedControl"] button',
+                'button[data-testid="stSidebarExpand"]',
+                '[data-testid="stSidebarExpand"]',
+                'button[kind="headerNoContext"]'
+              ];
+              for (const selector of selectors) {
+                const el = document.querySelector(selector);
+                if (el && el.offsetParent !== null) { el.click(); return true; }
+              }
+              const sidebar = document.querySelector('section[data-testid="stSidebar"]');
+              if (sidebar) {
+                sidebar.setAttribute("aria-expanded", "false");
+                sidebar.style.transform = "translateX(-100%)";
+              }
+              return false;
+            };
+            const bind = () => {
+              const btns = document.querySelectorAll("button");
+              for (const btn of btns) {
+                if (btn.textContent && btn.textContent.includes("预览海报")) {
+                  if (!btn.dataset.previewCollapseBound) {
+                    btn.dataset.previewCollapseBound = "1";
+                    btn.addEventListener("click", () => {
+                      if (window.innerWidth <= 768) {
+                        setTimeout(collapseSidebar, 50);
                       }
-                    }
+                    });
                   }
-                };
-                window.__bindPreviewToggle = () => {
-                  const btns = document.querySelectorAll("button");
-                  for (const btn of btns) {
-                    if (btn.textContent && btn.textContent.includes("预览海报")) {
-                      if (!btn.dataset.previewToggleBound) {
-                        btn.dataset.previewToggleBound = "1";
-                        btn.addEventListener("click", () => {
-                          if (window.innerWidth <= 768) {
-                            setTimeout(() => window.__toggleSidebar(), 50);
-                          }
-                        });
-                      }
-                      break;
-                    }
-                  }
-                };
-                window.__bindPreviewToggle();
-                setTimeout(window.__bindPreviewToggle, 200);
-              })();
-            </script>
-            """,
-            unsafe_allow_html=True,
-        )
-    with preview_cols[1]:
-        st.markdown(
-            """
-            <div style="display:flex;justify-content:center;align-items:center;height:3em;">
-              <button id="sidebarToggleBottom" style="width:3em;height:3em;border-radius:999px;border:0;background:#1E1E1E;color:#fff;cursor:pointer;" onclick="window.__toggleSidebar && window.__toggleSidebar();">›</button>
-            </div>
-            <script>
-              const btn = document.getElementById("sidebarToggleBottom");
-              if (btn && window.__toggleSidebar) { btn.addEventListener("click", window.__toggleSidebar); }
-            </script>
-            """,
-            unsafe_allow_html=True,
-        )
+                  return true;
+                }
+              }
+              return false;
+            };
+            if (!bind()) {
+              const observer = new MutationObserver(() => {
+                if (bind()) { observer.disconnect(); }
+              });
+              observer.observe(document.body, { childList: true, subtree: true });
+              setTimeout(() => observer.disconnect(), 5000);
+            }
+          })();
+        </script>
+        """,
+        unsafe_allow_html=True,
+    )
     if preview_clicked:
         st.session_state["preview_notice"] = True
 
