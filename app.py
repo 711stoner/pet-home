@@ -755,13 +755,25 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked
   border-color: #1e88e5;
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label input {
-  accent-color: #000000;
-  color-scheme: light;
-  transform: scale(1.25);
-  margin-right: 0.45rem;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #000000;
+  border-radius: 50%;
   background-color: #ffffff;
-  outline: 2px solid #000000;
-  outline-offset: 1px;
+  margin-right: 0.45rem;
+  position: relative;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label input:checked::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  background: #000000;
+  border-radius: 50%;
 }
 </style>
 """,
