@@ -52,7 +52,11 @@ st.markdown(
       background: rgba(255, 122, 0, 0.08) !important;
     }
     .mobile-tip { display: none; }
-    @media (max-width: 768px) { .mobile-tip { display: block; } }
+    .mobile-only { display: none; }
+    @media (max-width: 768px) {
+      .mobile-tip { display: block; }
+      .mobile-only { display: block; }
+    }
     .stImage img { pointer-events: auto !important; }
     button[kind="headerNoContext"],
     button[data-testid="stSidebarCollapse"],
@@ -377,7 +381,7 @@ def render_poster(
     main_rgb = hex_to_rgb(main_color)
     bg_rgb = lighten(main_rgb, 0.9)
 
-    img = process_image(pet_photo_bytes)
+    img = process_image(pet_photo_bytes, max_width=W)
     img_w, img_h = img.size
     dummy_draw = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     reward_message = format_reward_text(reward)
@@ -687,7 +691,13 @@ def render_poster(
         canvas.paste(qr, (int(qr_x), int(qr_y)))
 
     img_byte = io.BytesIO()
-    canvas.save(img_byte, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+    canvas.save(
+        img_byte,
+        format="JPEG",
+        quality=JPEG_QUALITY,
+        optimize=False,
+        subsampling=0,
+    )
     data = img_byte.getvalue()
 
     del img, canvas, draw
@@ -700,7 +710,14 @@ def render_poster(
 st.title(f"🐾 {APP_TITLE}")
 
 if "first_run" not in st.session_state:
-    st.info("📱 手机用户请点击左上角的箭头符号展开输入框进行填写。")
+    st.markdown(
+        """
+        <div class="mobile-only" style="background:#eef5ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;margin:6px 0 12px;color:#1b3a7a;font-weight:600;">
+          👈 手机用户请点击左上角箭头，展开侧边栏开始制作！
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.session_state["first_run"] = True
 
 if "preview_notice" not in st.session_state:
@@ -881,7 +898,7 @@ if pet_photo:
             time.sleep(0.2)
 
     pet_source = pet_raw_bytes or pet_photo.getvalue()
-    pet_bytes = compress_image_bytes(pet_source, max_width=1000)
+    pet_bytes = compress_image_bytes(pet_source, max_width=conf["size"][0])
     if qr_raw_bytes:
         qr_bytes = compress_image_bytes(qr_raw_bytes, max_width=1000)
     else:

@@ -34,7 +34,11 @@ st.markdown(
     [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; pointer-events: auto !important; }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
     .mobile-tip { display: none; }
-    @media (max-width: 768px) { .mobile-tip { display: block; } }
+    .mobile-only { display: none; }
+    @media (max-width: 768px) {
+      .mobile-tip { display: block; }
+      .mobile-only { display: block; }
+    }
     .stImage img { pointer-events: auto !important; }
     [data-testid="stFileUploader"] button,
     .stButton>button {
@@ -356,7 +360,7 @@ def render_poster(
     main_rgb = hex_to_rgb(main_color)
     bg_rgb = lighten(main_rgb, 0.9)
 
-    img = process_image(pet_photo_bytes)
+    img = process_image(pet_photo_bytes, max_width=W)
     img_w, img_h = img.size
     dummy_draw = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     reward_message = format_reward_text(reward)
@@ -684,7 +688,13 @@ def render_poster(
         canvas.paste(qr, (int(qr_x), int(qr_y)))
 
     img_byte = io.BytesIO()
-    canvas.save(img_byte, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+    canvas.save(
+        img_byte,
+        format="JPEG",
+        quality=JPEG_QUALITY,
+        optimize=False,
+        subsampling=0,
+    )
     data = img_byte.getvalue()
 
     del img, canvas, draw
@@ -697,7 +707,14 @@ def render_poster(
 st.title(f"🐾 {APP_TITLE}")
 
 if "first_run" not in st.session_state:
-    st.info("📱 手机用户请点击左上角的箭头符号展开输入框进行填写。")
+    st.markdown(
+        """
+        <div class="mobile-only" style="background:#eef5ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;margin:6px 0 12px;color:#1b3a7a;font-weight:600;">
+          👈 手机用户请点击左上角箭头，展开侧边栏开始制作！
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.session_state["first_run"] = True
 
 if "preview_requested" not in st.session_state:
@@ -960,10 +977,6 @@ else:
         </div>
         """,
         unsafe_allow_html=True,
-    )
-    st.image(
-        "https://images.unsplash.com/photo-1581888227599-77981198520d?auto=format&fit=crop&q=80&w=1000",
-        use_container_width=True,
     )
     col_a, col_b, col_c = st.columns(3)
     with col_a:

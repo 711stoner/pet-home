@@ -9,7 +9,7 @@ THEME_COLORS = {
 }
 
 MAX_UPLOAD_MB = 10
-JPEG_QUALITY = 85
+JPEG_QUALITY = 95
 
 SCENE_CONFIG = {
     "线下打印 (A4 标准)": {
