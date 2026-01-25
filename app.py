@@ -34,6 +34,7 @@ st.markdown(
     .stAppDeployButton {display: none !important;}
     [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; pointer-events: auto !important; }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
+    h1 { text-align: center; }
     [data-testid="stFileUploaderDropzone"] div div small { display: none !important; }
     [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
     [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }

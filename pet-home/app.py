@@ -33,6 +33,7 @@ st.markdown(
     footer {visibility: hidden;}
     [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; pointer-events: auto !important; }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
+    h1 { text-align: center; }
     .mobile-tip { display: none; }
     .mobile-only { display: none; }
     @media (max-width: 768px) {
