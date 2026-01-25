@@ -735,13 +735,14 @@ st.markdown(
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] > div {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.9rem;
+  margin-top: 0.25rem;
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label {
   flex: 1;
-  margin: 0;
+  margin: 0.15rem 0;
   border-radius: 999px;
-  padding: 0.55rem 0.8rem;
+  padding: 0.65rem 0.9rem;
   border: 2px solid transparent;
   color: #ffffff;
   font-weight: 700;
