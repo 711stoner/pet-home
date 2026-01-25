@@ -975,8 +975,7 @@ if pet_photo:
 else:
     st.markdown(
         """
-        <div style="text-align:center; margin: 24px 0 10px;">
-          <h1 style="color:#ff7a00; margin-bottom: 6px;">🐾 丢了么？丢了么！</h1>
+        <div style="text-align:center; margin: 12px 0 10px;">
           <p style="color:#333; font-size: 1rem; margin: 0;">寻宠 / 寻物海报生成器</p>
         </div>
         """,
