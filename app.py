@@ -1095,3 +1095,11 @@ else:
         """,
         unsafe_allow_html=True,
     )
+    st.markdown(
+        """
+        <div style="text-align:center; font-size:0.75rem; color:#888; margin:12px 0 4px; line-height:1.4;">
+          ©️2026<br />juejiangfm@gmail.com
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
