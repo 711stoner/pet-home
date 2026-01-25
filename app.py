@@ -325,28 +325,33 @@ def load_font(font_path, size):
     return ImageFont.truetype(font_path, size)
 
 
-def validate_upload(uploaded_file, label):
+def validate_upload(uploaded_file, label, key):
     if uploaded_file is None:
-        return
-    if uploaded_file.size > MAX_UPLOAD_BYTES:
-        size_mb = uploaded_file.size / (1024 * 1024)
+        return None
+    file_sig = f"{uploaded_file.name}:{uploaded_file.size}"
+    sig_key = f"upload_sig_{key}"
+    bytes_key = f"upload_bytes_{key}"
+    if st.session_state.get(sig_key) == file_sig and st.session_state.get(bytes_key):
+        return st.session_state[bytes_key]
+    progress = st.progress(0)
+    progress.progress(20)
+    try:
+        data = uploaded_file.getvalue()
+    except Exception:
+        progress.empty()
+        st.error(f"{label}读取失败，请重新上传。")
+        st.stop()
+    progress.progress(70)
+    size_mb = len(data) / (1024 * 1024)
+    if len(data) > MAX_UPLOAD_BYTES:
+        progress.empty()
         st.error(f"{label}过大（{size_mb:.1f}MB），请重新上传（{MAX_UPLOAD_MB}MB 以内）。")
         st.stop()
-
-
-def show_upload_progress(uploaded_file, key):
-    if uploaded_file is None:
-        return
-    file_sig = f"{uploaded_file.name}:{uploaded_file.size}"
-    state_key = f"upload_progress_{key}"
-    if st.session_state.get(state_key) == file_sig:
-        return
-    st.session_state[state_key] = file_sig
-    progress = st.progress(0)
-    for step in range(1, 6):
-        progress.progress(step * 20)
-        time.sleep(0.03)
+    progress.progress(100)
     progress.empty()
+    st.session_state[sig_key] = file_sig
+    st.session_state[bytes_key] = data
+    return data
 
 
 @st.cache_data(show_spinner=False)
@@ -828,10 +833,8 @@ with st.sidebar:
     if preview_clicked:
         st.session_state["preview_notice"] = True
 
-validate_upload(pet_photo, "宠物主图")
-show_upload_progress(pet_photo, "pet_photo")
-validate_upload(qr_code, "微信二维码")
-show_upload_progress(qr_code, "qr_code")
+pet_raw_bytes = validate_upload(pet_photo, "宠物主图", "pet_photo")
+qr_raw_bytes = validate_upload(qr_code, "微信二维码", "qr_code")
 
 bad_hits = {}
 for label, value in {
@@ -865,8 +868,12 @@ if pet_photo:
         with st.spinner("正在为您排版生成海报..."):
             time.sleep(0.2)
 
-    pet_bytes = compress_image_bytes(pet_photo.getvalue(), max_width=1000)
-    qr_bytes = compress_image_bytes(qr_code.getvalue(), max_width=1000) if qr_code else None
+    pet_source = pet_raw_bytes or pet_photo.getvalue()
+    pet_bytes = compress_image_bytes(pet_source, max_width=1000)
+    if qr_raw_bytes:
+        qr_bytes = compress_image_bytes(qr_raw_bytes, max_width=1000)
+    else:
+        qr_bytes = None
     poster_bytes = render_poster(
         scene_choice,
         main_color,
