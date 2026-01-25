@@ -754,6 +754,7 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label input {
   accent-color: #000000;
+  color-scheme: light;
   transform: scale(1.25);
   margin-right: 0.45rem;
   background-color: #ffffff;
