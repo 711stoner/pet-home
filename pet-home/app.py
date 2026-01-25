@@ -782,13 +782,6 @@ with st.sidebar:
     theme_label = st.selectbox("主题色", list(THEME_COLORS.keys()))
     main_color = THEME_COLORS[theme_label]
 
-    st.header("📝 填写内容")
-    name = st.text_input(name_label, name_default, max_chars=10, help="最多10个字")
-    phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
-    features = st.text_area(features_label, features_default, max_chars=100, help="最多100个字")
-    lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=100, help="最多100个字")
-    reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
-
     pet_photo = st.file_uploader(
         "上传宠物主图",
         type=["jpg", "jpeg", "png"],
@@ -801,6 +794,13 @@ with st.sidebar:
         help=f"最大 {MAX_UPLOAD_MB}MB",
     )
     st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
+
+    st.header("📝 填写内容")
+    name = st.text_input(name_label, name_default, max_chars=10, help="最多10个字")
+    phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
+    features = st.text_area(features_label, features_default, max_chars=100, help="最多100个字")
+    lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=100, help="最多100个字")
+    reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
 
     preview_clicked = st.button("🎨 预览海报", width="stretch")
     st.markdown(
