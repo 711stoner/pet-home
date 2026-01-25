@@ -800,18 +800,18 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {
   margin: 0.15rem 0;
   border-radius: 999px;
   padding: 0.65rem 0.9rem;
-  border: 2px solid transparent;
-  color: #ffffff;
+  border: 2px solid rgba(30, 136, 229, 0.35);
+  color: var(--app-text);
   font-weight: 700;
   justify-content: center;
 }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:nth-child(1),
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:nth-child(2) {
-  background: #1e88e5;
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
   border-color: #1e88e5;
 }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+section[data-testid="stSidebar"] [data-testid="stRadio"] label input {
+  accent-color: #1e88e5;
+  transform: scale(1.2);
+  margin-right: 0.4rem;
 }
 </style>
 """,
