@@ -329,8 +329,24 @@ def validate_upload(uploaded_file, label):
     if uploaded_file is None:
         return
     if uploaded_file.size > MAX_UPLOAD_BYTES:
-        st.error(f"{label}过大，请重新上传（{MAX_UPLOAD_MB}MB 以内）。")
+        size_mb = uploaded_file.size / (1024 * 1024)
+        st.error(f"{label}过大（{size_mb:.1f}MB），请重新上传（{MAX_UPLOAD_MB}MB 以内）。")
         st.stop()
+
+
+def show_upload_progress(uploaded_file, key):
+    if uploaded_file is None:
+        return
+    file_sig = f"{uploaded_file.name}:{uploaded_file.size}"
+    state_key = f"upload_progress_{key}"
+    if st.session_state.get(state_key) == file_sig:
+        return
+    st.session_state[state_key] = file_sig
+    progress = st.progress(0)
+    for step in range(1, 6):
+        progress.progress(step * 20)
+        time.sleep(0.03)
+    progress.empty()
 
 
 @st.cache_data(show_spinner=False)
@@ -813,7 +829,9 @@ with st.sidebar:
         st.session_state["preview_notice"] = True
 
 validate_upload(pet_photo, "宠物主图")
+show_upload_progress(pet_photo, "pet_photo")
 validate_upload(qr_code, "微信二维码")
+show_upload_progress(qr_code, "qr_code")
 
 bad_hits = {}
 for label, value in {
