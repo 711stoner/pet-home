@@ -804,7 +804,7 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {
 }
 @media (max-width: 768px) {
   section[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    color: #ffffff;
+    color: #ffffff !important;
   }
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
