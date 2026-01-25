@@ -152,6 +152,10 @@ st.markdown(
           }
           return false;
         };
+        const attempt = () => { tryCollapse(); };
+        setTimeout(attempt, 50);
+        setTimeout(attempt, 200);
+        setTimeout(attempt, 500);
         if (!tryCollapse()) {
           const observer = new MutationObserver(() => {
             if (tryCollapse()) { observer.disconnect(); }
