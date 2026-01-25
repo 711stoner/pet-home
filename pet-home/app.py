@@ -106,6 +106,7 @@ st.markdown(
       section[data-testid="stSidebar"][aria-expanded="true"] ~ section.main {
         filter: blur(5px);
         pointer-events: none;
+        visibility: hidden;
       }
       h1 { font-size: 1.8rem !important; line-height: 1.2 !important; margin-top: 0 !important; }
       [data-testid="collapsedControl"],
@@ -784,7 +785,7 @@ st.markdown(
 <style>
 @media (max-width: 768px) {
   .block-container { padding: 1rem 0.8rem 2rem; }
-  section[data-testid="stSidebar"] { width: 100% !important; }
+  section[data-testid="stSidebar"] { width: 85vw !important; max-width: 85vw !important; }
   section[data-testid="stSidebar"] > div { padding: 0.5rem 0.75rem; }
   .stTextInput input, .stTextArea textarea, .stSelectbox select { font-size: 16px; }
   .stDownloadButton button { width: 100%; }
