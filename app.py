@@ -989,6 +989,10 @@ else:
         """,
         unsafe_allow_html=True,
     )
+    st.image(
+        "https://raw.githubusercontent.com/711stoner/pet-home/main/assets/logo.png",
+        use_container_width=True,
+    )
     col_a, col_b, col_c = st.columns(3)
     with col_a:
         st.markdown("⚡️ **一键排版**")
