@@ -24,7 +24,7 @@ SCENE_CONFIG = {
         "max_text_lines": 10,
     },
     "手机长图 (社媒)": {
-        "size": (1080, 1920),
+        "size": (2160, 3840),
         "title_scale": 0.085,
         "content_scale": 0.042,
         "small_scale": 0.034,
