@@ -1038,10 +1038,6 @@ else:
         """,
         unsafe_allow_html=True,
     )
-    st.image(
-        "https://images.unsplash.com/photo-1581888227599-77981198520d?auto=format&fit=crop&q=80&w=1000",
-        use_container_width=True,
-    )
     col_a, col_b, col_c = st.columns(3)
     with col_a:
         st.markdown("⚡️ **一键排版**")
