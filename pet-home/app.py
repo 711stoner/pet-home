@@ -1085,7 +1085,7 @@ else:
         st.markdown('<div style="text-align:center;">📱 **双模式支持**</div>', unsafe_allow_html=True)
     st.markdown(
         """
-        <div style="text-align:center; margin: 12px 0 6px;">
+        <div style="text-align:center; margin: 24px 0 12px;">
           <img src="https://raw.githubusercontent.com/711stoner/pet-home/main/assets/landing.jpg" style="max-width:720px;width:100%;height:auto;display:inline-block;" />
         </div>
         """,
