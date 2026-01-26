@@ -786,8 +786,6 @@ if "first_run" not in st.session_state:
         unsafe_allow_html=True,
     )
 
-if "preview_requested" not in st.session_state:
-    st.session_state["preview_requested"] = False
 if "scroll_to_preview" not in st.session_state:
     st.session_state["scroll_to_preview"] = False
 
@@ -964,8 +962,6 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    if preview_clicked:
-        st.session_state["preview_requested"] = True
 
 pet_bytes = validate_upload(pet_photo, "宠物主图", "pet_photo") or st.session_state.get("upload_bytes_pet_photo")
 qr_bytes = validate_upload(qr_code, "微信二维码", "qr_code") or st.session_state.get("upload_bytes_qr_code")
@@ -988,10 +984,9 @@ if bad_hits:
     st.error(f"内容包含违规词汇，请修改：{', '.join(words)}")
     st.stop()
 
-if st.session_state["preview_requested"]:
+if preview_clicked:
     if has_pet:
         st.session_state["scroll_to_preview"] = True
-        st.session_state["preview_requested"] = False
     else:
         st.info("正在生成中，请稍后。")
 

@@ -965,8 +965,6 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    if preview_clicked:
-        st.session_state["preview_notice"] = True
 
 pet_raw_bytes = validate_upload(pet_photo, "宠物主图", "pet_photo") or st.session_state.get("upload_bytes_pet_photo")
 qr_raw_bytes = validate_upload(qr_code, "微信二维码", "qr_code") or st.session_state.get("upload_bytes_qr_code")
@@ -989,14 +987,18 @@ if bad_hits:
     st.error(f"内容包含违规词汇，请修改：{', '.join(words)}")
     st.stop()
 
+if preview_clicked:
+    if has_pet:
+        st.session_state["preview_notice"] = True
+    else:
+        st.info("正在生成中，请稍后。")
+
 if st.session_state["preview_notice"]:
     if has_pet:
         st.success("✅ 海报生成成功！请下滑查看预览并长按保存。")
         st.markdown("[⬇️ 跳到预览](#preview)")
         st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
         st.session_state["preview_notice"] = False
-    else:
-        st.info("正在生成中，请稍后。")
 
 if has_pet:
     st.markdown('<div id="preview"></div>', unsafe_allow_html=True)
