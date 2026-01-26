@@ -1137,11 +1137,3 @@ else:
         """,
         unsafe_allow_html=True,
     )
-    st.markdown(
-        """
-        <div style="text-align:center; font-size:0.7rem; color:#999; margin:4px 0 0;">
-          寻宠启事 · 找猫大法 · Lost Pet Generator
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
