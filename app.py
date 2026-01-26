@@ -805,7 +805,11 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {
   border: 2px solid rgba(30, 136, 229, 0.35);
   color: var(--app-text);
   font-weight: 700;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 0.45rem;
+  position: relative;
 }
 @media (max-width: 768px) {
   section[data-testid="stSidebar"] [data-testid="stRadio"] label {
@@ -826,23 +830,23 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked
 section[data-testid="stSidebar"] [data-testid="stRadio"] label input {
   appearance: none;
   -webkit-appearance: none;
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label::before {
+  content: "";
   width: 18px;
   height: 18px;
   border: 2px solid #000000;
   border-radius: 50%;
-  background-color: #ffffff;
-  margin-right: 0.45rem;
-  position: relative;
+  background: #ffffff;
+  display: inline-block;
+  flex: 0 0 18px;
 }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label input:checked::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 8px;
-  height: 8px;
-  background: #000000;
-  border-radius: 50%;
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked)::before {
+  box-shadow: inset 0 0 0 4px #000000;
 }
 </style>
 """,
