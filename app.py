@@ -957,8 +957,9 @@ with st.sidebar:
     if preview_clicked:
         st.session_state["preview_notice"] = True
 
-pet_raw_bytes = validate_upload(pet_photo, "宠物主图", "pet_photo")
-qr_raw_bytes = validate_upload(qr_code, "微信二维码", "qr_code")
+pet_raw_bytes = validate_upload(pet_photo, "宠物主图", "pet_photo") or st.session_state.get("upload_bytes_pet_photo")
+qr_raw_bytes = validate_upload(qr_code, "微信二维码", "qr_code") or st.session_state.get("upload_bytes_qr_code")
+has_pet = bool(pet_photo) or bool(pet_raw_bytes)
 
 bad_hits = {}
 for label, value in {
@@ -978,7 +979,7 @@ if bad_hits:
     st.stop()
 
 if st.session_state["preview_notice"]:
-    if pet_photo:
+    if has_pet:
         st.success("✅ 海报生成成功！请下滑查看预览并长按保存。")
         st.markdown("[⬇️ 跳到预览](#preview)")
         st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
@@ -986,13 +987,13 @@ if st.session_state["preview_notice"]:
         st.info("正在生成中，请稍后。")
     st.session_state["preview_notice"] = False
 
-if pet_photo:
+if has_pet:
     st.markdown('<div id="preview"></div>', unsafe_allow_html=True)
     if preview_clicked:
         with st.spinner("正在为您排版生成海报..."):
             time.sleep(0.2)
 
-    pet_source = pet_raw_bytes or pet_photo.getvalue()
+    pet_source = pet_raw_bytes or (pet_photo.getvalue() if pet_photo else None)
     pet_bytes = compress_image_bytes(pet_source, max_width=conf["size"][0])
     if qr_raw_bytes:
         qr_bytes = compress_image_bytes(qr_raw_bytes, max_width=1000)
