@@ -19,7 +19,7 @@ from shared_config import (
 )
 
 APP_TITLE = "丢了么-寻宠寻物海报生成器"
-LOGO_URL = "https://fastly.jsdelivr.net/gh/711stoner/pet-home@main/assets/logo.png"
+LOGO_URL = "https://cdn.jsdelivr.net/gh/711stoner/pet-home@main/assets/logo.png"
 
 st.set_page_config(
     page_title="寻宠启事生成器 - mememeeme.mom - 免费找猫找狗海报制作",
