@@ -55,6 +55,15 @@ st.markdown(
       border: 2px dashed rgba(255, 122, 0, 0.65) !important;
       background: rgba(255, 122, 0, 0.08) !important;
     }
+    [data-testid="stFileUploader"],
+    [data-testid="stFileUploader"] * {
+      pointer-events: auto !important;
+      touch-action: manipulation;
+    }
+    [data-testid="stFileUploader"] {
+      position: relative;
+      z-index: 1003;
+    }
     button[kind="headerNoContext"],
     button[data-testid="stSidebarCollapse"],
     [data-testid="collapsedControl"],
@@ -881,12 +890,14 @@ with st.sidebar:
         type=["jpg", "jpeg", "png"],
         help=f"最大 {MAX_UPLOAD_MB}MB",
     )
+    st.caption("如点击无反应，请允许浏览器访问照片/文件权限。")
     st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
     qr_code = st.file_uploader(
         "上传微信二维码 (选填)",
         type=["jpg", "jpeg", "png"],
         help=f"最大 {MAX_UPLOAD_MB}MB",
     )
+    st.caption("如点击无反应，请允许浏览器访问照片/文件权限。")
     st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
 
     st.header("📝 填写内容")
