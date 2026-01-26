@@ -19,13 +19,13 @@ from shared_config import (
 )
 
 APP_TITLE = "丢了么-寻宠寻物海报生成器"
-LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "logo.png")
+LOGO_URL = "https://cdn.jsdelivr.net/gh/711stoner/pet-home@main/assets/logo.png"
 
 st.set_page_config(
     page_title="丢了么-寻宠寻物海报生成器",
     layout="centered",
     initial_sidebar_state="collapsed",
-    page_icon=LOGO_PATH,
+    page_icon=LOGO_URL,
 )
 st.markdown(
     """
@@ -1086,7 +1086,7 @@ else:
         """,
         unsafe_allow_html=True,
     )
-    st.image(LOGO_PATH, use_container_width=True)
+    st.image(LOGO_URL, use_container_width=True)
     col_a, col_b, col_c = st.columns(3)
     with col_a:
         st.markdown('<div style="text-align:center;">⚡️ **一键排版**</div>', unsafe_allow_html=True)
