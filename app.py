@@ -983,15 +983,15 @@ if st.session_state["preview_notice"]:
         st.success("✅ 海报生成成功！请下滑查看预览并长按保存。")
         st.markdown("[⬇️ 跳到预览](#preview)")
         st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
+        st.session_state["preview_notice"] = False
     else:
         st.info("正在生成中，请稍后。")
-    st.session_state["preview_notice"] = False
 
 if has_pet:
     st.markdown('<div id="preview"></div>', unsafe_allow_html=True)
     if preview_clicked:
         with st.spinner("正在为您排版生成海报..."):
-            time.sleep(0.2)
+            time.sleep(0.05)
 
     pet_source = pet_raw_bytes or (pet_photo.getvalue() if pet_photo else None)
     pet_bytes = compress_image_bytes(pet_source, max_width=conf["size"][0])

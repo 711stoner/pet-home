@@ -980,9 +980,9 @@ if bad_hits:
 if st.session_state["preview_requested"]:
     if has_pet:
         st.session_state["scroll_to_preview"] = True
+        st.session_state["preview_requested"] = False
     else:
         st.info("正在生成中，请稍后。")
-    st.session_state["preview_requested"] = False
 
 if has_pet:
     st.markdown('<div id="preview"></div>', unsafe_allow_html=True)
@@ -991,7 +991,7 @@ if has_pet:
         st.session_state["scroll_to_preview"] = False
     if preview_clicked:
         with st.spinner("正在为您排版生成海报..."):
-            time.sleep(0.2)
+            time.sleep(0.05)
 
     pet_source = pet_bytes or (pet_photo.getvalue() if pet_photo else None)
     qr_source = qr_bytes or (qr_code.getvalue() if qr_code else None)
