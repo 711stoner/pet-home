@@ -19,10 +19,10 @@ from shared_config import (
 )
 
 APP_TITLE = "丢了么-寻宠寻物海报生成器"
-LOGO_URL = "https://cdn.jsdelivr.net/gh/711stoner/pet-home@main/assets/logo.png"
+LOGO_URL = "https://fastly.jsdelivr.net/gh/711stoner/pet-home@main/assets/logo.png"
 
 st.set_page_config(
-    page_title="丢了么-寻宠寻物海报生成器",
+    page_title="寻宠启事生成器 - mememeeme.mom - 免费找猫找狗海报制作",
     layout="centered",
     initial_sidebar_state="collapsed",
     page_icon=LOGO_URL,
@@ -180,8 +180,29 @@ st.markdown(
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = BASE_DIR if os.path.exists(os.path.join(BASE_DIR, "shared_config.py")) else os.path.dirname(BASE_DIR)
 FONT_PATH = os.path.join(BASE_DIR, "myfont.ttf")
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+
+
+def ensure_sitemap():
+    sitemap_path = os.path.join(ROOT_DIR, "sitemap.xml")
+    content = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        "    <loc>https://mememeeme.mom/</loc>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    try:
+        with open(sitemap_path, "w", encoding="utf-8") as handle:
+            handle.write(content)
+    except OSError:
+        pass
+
+
+ensure_sitemap()
 
 
 def hex_to_rgb(hex_color):
@@ -1101,6 +1122,14 @@ else:
         """
         <div style="text-align:center; font-size:0.75rem; color:#888; margin:12px 0 4px; line-height:1.4;">
           ©️2026<br />juejiangfm@gmail.com
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """
+        <div style="text-align:center; font-size:0.7rem; color:#999; margin:4px 0 0;">
+          寻宠启事 · 找猫大法 · Lost Pet Generator
         </div>
         """,
         unsafe_allow_html=True,
