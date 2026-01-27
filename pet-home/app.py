@@ -1126,11 +1126,12 @@ else:
         """,
         unsafe_allow_html=True,
     )
-    st.markdown(
-        """
-        <div style="text-align:center; font-size:0.7rem; color:#9a9a9a; margin:6px 12px 0; line-height:1.5;">
-          本脚本和服务器不会存储你的任何个人信息。你上传的图片后台是看不见也不能保存的，你生成的海报只会保存在你的设备里。
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+
+st.markdown(
+    """
+    <div style="text-align:center; font-size:0.7rem; color:#9a9a9a; margin:6px 12px 16px; line-height:1.5;">
+      本脚本和服务器不会存储你的任何个人信息。你上传的图片后台是看不见也不能保存的，你生成的海报只会保存在你的设备里。
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
