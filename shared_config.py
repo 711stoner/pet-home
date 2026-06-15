@@ -1,4 +1,4 @@
-APP_TITLE = "寻宠启示生成器"
+APP_TITLE = "寻宠启事全场景版"
 
 THEME_COLORS = {
     "红色": "#ff3b30",
@@ -9,7 +9,7 @@ THEME_COLORS = {
 }
 
 MAX_UPLOAD_MB = 10
-JPEG_QUALITY = 95
+JPEG_QUALITY = 85
 
 SCENE_CONFIG = {
     "线下打印 (A4 标准)": {
@@ -23,8 +23,19 @@ SCENE_CONFIG = {
         "qr_ratio": 0.18,
         "max_text_lines": 10,
     },
-    "手机长图 (社媒)": {
-        "size": (2160, 3840),
+    "朋友圈/微信群 (正方形)": {
+        "size": (1200, 1200),
+        "title_scale": 0.09,
+        "content_scale": 0.045,
+        "small_scale": 0.035,
+        "margin_ratio": 0.05,
+        "image_ratio": 0.75,
+        "title_bar_ratio": 0.15,
+        "qr_ratio": 0.18,
+        "max_text_lines": 6,
+    },
+    "手机长图 (小红书/社媒)": {
+        "size": (1080, 1920),
         "title_scale": 0.085,
         "content_scale": 0.042,
         "small_scale": 0.034,

@@ -1,12 +1,9 @@
-import base64
 import gc
 import io
 import os
 import textwrap
-import time
 
 import streamlit as st
-import streamlit.components.v1 as components
 from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
 
 from shared_config import (
@@ -18,196 +15,63 @@ from shared_config import (
     THEME_COLORS,
 )
 
-APP_TITLE = "丢了么-寻宠寻物海报生成器"
-LOGO_URL = "https://cdn.jsdelivr.net/gh/711stoner/pet-home@main/assets/logo.png"
-
-st.set_page_config(
-    page_title="寻宠启事生成器 - mememeeme.mom - 免费找猫找狗海报制作",
-    layout="centered",
-    initial_sidebar_state="collapsed",
-    page_icon=LOGO_URL,
-)
+st.set_page_config(page_title="寻宠启事全场景版", page_icon="🐾", layout="centered", initial_sidebar_state="expanded")
 st.markdown(
     """
     <style>
     #MainMenu {visibility: hidden !important;}
     footer {visibility: hidden !important;}
     .stAppDeployButton {display: none !important;}
-    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); visibility: visible !important; pointer-events: auto !important; }
+    /* 注意：不能隐藏整个 stToolbar——“展开侧边栏”按钮就嵌在它里面。
+       只隐藏右侧的 Deploy/菜单簇，保留左侧的展开按钮，收起后才唤得回来。 */
+    [data-testid="stToolbarActions"] {display: none !important;}
+    [data-testid="stMainMenu"] {display: none !important;}
+    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); }
+    /* 关键修复：侧边栏收起后，“展开”按钮被透明顶栏+位移容器藏到屏幕外，
+       这里把它强制钉到视口左上角，并把它的父容器一起拉回可见，保证永远点得到 */
+    *:has(> [data-testid="stExpandSidebarButton"]) {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        transform: none !important;
+        overflow: visible !important;
+    }
+    [data-testid="stExpandSidebarButton"] {
+        position: fixed !important;
+        top: 12px !important;
+        left: 12px !important;
+        width: 44px !important;
+        height: 44px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        background: #ffffff !important;
+        border: 1px solid #ffd2cf !important;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+        z-index: 2147483000 !important;
+    }
+    [data-testid="stExpandSidebarButton"] * {
+        color: #ff3b30 !important;
+        fill: #ff3b30 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
     .stButton>button { width: 100%; border-radius: 20px; height: 3em; }
-    h1 { text-align: center; }
     [data-testid="stFileUploaderDropzone"] div div small { display: none !important; }
     [data-testid="stFileUploaderDropzone"] div div span { display: none !important; }
     [data-testid="stFileUploaderDropzone"] button { font-size: 0 !important; }
     [data-testid="stFileUploaderDropzone"] button::after { content: "选择文件"; font-size: 14px; }
-    [data-testid="stFileUploader"] button,
-    .stButton>button {
-      background: #ff7a00 !important;
-      color: #ffffff !important;
-      border: 2px solid #ff7a00 !important;
-      box-shadow: 0 6px 16px rgba(255, 122, 0, 0.25) !important;
-      font-weight: 700 !important;
-    }
-    [data-testid="stFileUploader"] button:hover { filter: brightness(0.95); }
-    [data-testid="stFileUploaderDropzone"] {
-      border: 2px dashed rgba(255, 122, 0, 0.65) !important;
-      background: rgba(255, 122, 0, 0.08) !important;
-    }
-    [data-testid="stFileUploader"],
-    [data-testid="stFileUploader"] * {
-      pointer-events: auto !important;
-      touch-action: manipulation;
-    }
-    [data-testid="stFileUploader"] {
-      position: relative;
-      z-index: 1003;
-    }
-    .mobile-tip { display: none; }
-    .mobile-only { display: none; }
-    @media (max-width: 768px) {
-      .mobile-tip { display: block; }
-      .mobile-only { display: block; }
-    }
-    .stImage img { pointer-events: auto !important; }
-    button[kind="headerNoContext"],
-    button[data-testid="stSidebarCollapse"],
-    [data-testid="collapsedControl"],
-    [data-testid="stSidebarCollapsedControl"],
-    [data-testid="stSidebarCollapse"],
-    [data-testid="stSidebarExpand"] {
-      visibility: visible !important;
-      display: flex !important;
-      opacity: 1 !important;
-      pointer-events: auto !important;
-    }
-    @media (min-width: 769px) {
-      [data-testid="collapsedControl"] { display: none !important; }
-      [data-testid="stSidebarCollapsedControl"] { display: none !important; }
-      [data-testid="stSidebarResizer"] { display: none !important; }
-      [data-testid="stSidebarNav"] { display: none !important; }
-      [data-testid="stToolbar"] { display: none !important; }
-      section[data-testid="stSidebar"] { display: block !important; visibility: visible !important; transform: none !important; border-right: 0 !important; }
-      section[data-testid="stSidebar"] > div { min-width: 260px !important; color: #111 !important; }
-    }
-
-    @media (max-width: 768px) {
-      .main .block-container { padding-top: 3.5rem !important; padding-left: 1rem !important; padding-right: 1rem !important; }
-      [data-testid="stSidebarResizer"],
-      [data-testid="stSidebarNav"] { display: none !important; }
-      [data-testid="stToolbar"] { display: flex !important; }
-      section[data-testid="stSidebar"] {
-        position: fixed !important;
-        top: 0;
-        left: 0;
-        height: 100vh !important;
-        width: 85vw !important;
-        max-width: 85vw !important;
-        background-color: #1E1E1E !important;
-        color: #FFFFFF !important;
-        border-right: 0 !important;
-        box-shadow: none !important;
-        transform: translateX(-100%) !important;
-        transition: none !important;
-        z-index: 1001;
-      }
-      section[data-testid="stSidebar"][aria-expanded="true"] {
-        transform: translateX(0) !important;
-        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35) !important;
-      }
-      section[data-testid="stSidebar"][aria-expanded="false"] * { visibility: hidden !important; }
-      section[data-testid="stSidebar"] label,
-      section[data-testid="stSidebar"] .stMarkdown,
-      section[data-testid="stSidebar"] span { color: #EEEEEE !important; }
-      section[data-testid="stSidebar"] img { max-width: 100px !important; margin: 0 auto 12px; display: block; }
-      section[data-testid="stSidebar"][aria-expanded="true"] ~ section.main {
-        filter: blur(5px);
-        pointer-events: none;
-        visibility: hidden;
-      }
-      h1 { font-size: 1.8rem !important; line-height: 1.2 !important; margin-top: 0 !important; }
-      [data-testid="collapsedControl"],
-      button[kind="headerNoContext"],
-      button[data-testid="stSidebarCollapse"] {
-        position: fixed !important;
-        top: 0.75rem !important;
-        left: 0.75rem !important;
-        z-index: 1002 !important;
-        background: #1E1E1E !important;
-        color: #FFFFFF !important;
-        border: 0 !important;
-        filter: none !important;
-        width: 40px !important;
-        height: 40px !important;
-      }
-      section.main { margin-left: 0 !important; }
-      [data-testid="stAppViewContainer"] { flex-direction: column !important; }
-    }
     </style>
-    """,
-    unsafe_allow_html=True,
-)
-st.markdown(
-    """
-    <script>
-      (function() {
-        if (window.__mobileSidebarInit) { return; }
-        window.__mobileSidebarInit = true;
-        const tryCollapse = () => {
-          if (window.innerWidth > 768) { return false; }
-          const sidebar = document.querySelector('section[data-testid="stSidebar"]');
-          if (!sidebar) { return false; }
-          if (sidebar.getAttribute("aria-expanded") === "true") {
-            const btn = document.querySelector('button[data-testid="stSidebarCollapse"]')
-              || document.querySelector('[data-testid="collapsedControl"] button')
-              || document.querySelector('button[kind="headerNoContext"]');
-            if (btn) { btn.click(); return true; }
-            sidebar.setAttribute("aria-expanded", "false");
-            sidebar.style.transform = "translateX(-100%)";
-            return true;
-          }
-          return false;
-        };
-        const attempt = () => { tryCollapse(); };
-        setTimeout(attempt, 50);
-        setTimeout(attempt, 200);
-        setTimeout(attempt, 500);
-        if (!tryCollapse()) {
-          const observer = new MutationObserver(() => {
-            if (tryCollapse()) { observer.disconnect(); }
-          });
-          observer.observe(document.body, { childList: true, subtree: true });
-          setTimeout(() => observer.disconnect(), 5000);
-        }
-      })();
-    </script>
     """,
     unsafe_allow_html=True,
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT_DIR = BASE_DIR if os.path.exists(os.path.join(BASE_DIR, "shared_config.py")) else os.path.dirname(BASE_DIR)
 FONT_PATH = os.path.join(BASE_DIR, "myfont.ttf")
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
-
-
-def ensure_sitemap():
-    sitemap_path = os.path.join(ROOT_DIR, "sitemap.xml")
-    content = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        "  <url>\n"
-        "    <loc>https://mememeeme.mom/</loc>\n"
-        "  </url>\n"
-        "</urlset>\n"
-    )
-    try:
-        with open(sitemap_path, "w", encoding="utf-8") as handle:
-            handle.write(content)
-    except OSError:
-        pass
-
-
-ensure_sitemap()
 
 
 def hex_to_rgb(hex_color):
@@ -288,7 +152,7 @@ def clamp_text(text, max_len=200):
 def format_reward_text(raw_text):
     digits = "".join(ch for ch in raw_text if ch.isdigit())
     if digits:
-        amount = f"{int(digits)}元"
+        amount = f"¥{int(digits):,}"
         return f"提供线索或暂为收留，爱心酬谢：{amount}"
     return "提供线索或暂为收留，十分感谢"
 
@@ -306,16 +170,6 @@ def fit_text_font(draw, text, base_size, max_width, min_scale=0.7):
 def draw_lines(draw, lines, x, y, font, fill, line_height):
     for line in lines:
         draw.text((x, y), line, fill=fill, font=font)
-        y += line_height
-    return y
-
-
-def draw_centered_lines(draw, lines, center_x, y, font, fill, line_height, min_x, max_x):
-    for line in lines:
-        line_w = measure_text(draw, line, font)
-        line_x = center_x - line_w / 2
-        line_x = max(min_x, min(max_x - line_w, line_x))
-        draw.text((line_x, y), line, fill=fill, font=font)
         y += line_height
     return y
 
@@ -399,45 +253,18 @@ def load_font(font_path, size):
     return ImageFont.truetype(font_path, size)
 
 
-def validate_upload(uploaded_file, label, key):
+def validate_upload(uploaded_file, label):
     if uploaded_file is None:
-        return None
-    file_sig = f"{uploaded_file.name}:{uploaded_file.size}"
-    sig_key = f"upload_sig_{key}"
-    bytes_key = f"upload_bytes_{key}"
-    done_key = f"upload_done_{key}"
-    if st.session_state.get(sig_key) == file_sig and st.session_state.get(bytes_key):
-        return st.session_state[bytes_key]
-    progress = st.progress(0)
-    progress.progress(20)
-    try:
-        data = uploaded_file.getvalue()
-    except Exception:
-        progress.empty()
-        st.error(f"{label}读取失败，请重新上传。")
+        return
+    if uploaded_file.size > MAX_UPLOAD_BYTES:
+        st.error(f"{label}过大，请重新上传（{MAX_UPLOAD_MB}MB 以内）。")
         st.stop()
-    progress.progress(70)
-    size_mb = len(data) / (1024 * 1024)
-    if len(data) > MAX_UPLOAD_BYTES:
-        progress.empty()
-        st.error(f"{label}过大（{size_mb:.1f}MB），请重新上传（{MAX_UPLOAD_MB}MB 以内）。")
-        st.stop()
-    progress.progress(100)
-    progress.empty()
-    st.session_state[sig_key] = file_sig
-    st.session_state[bytes_key] = data
-    if st.session_state.get(done_key) != file_sig:
-        st.success(f"{label}上传完成（{size_mb:.1f}MB）")
-        st.session_state[done_key] = file_sig
-    return data
 
 
 @st.cache_data(show_spinner=False)
 def render_poster(
     scene_choice,
     main_color,
-    poster_title,
-    name_prefix,
     name,
     phone,
     features,
@@ -452,7 +279,7 @@ def render_poster(
     main_rgb = hex_to_rgb(main_color)
     bg_rgb = lighten(main_rgb, 0.9)
 
-    img = process_image(pet_photo_bytes, max_width=W)
+    img = process_image(pet_photo_bytes)
     img_w, img_h = img.size
     dummy_draw = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     reward_message = format_reward_text(reward)
@@ -642,7 +469,7 @@ def render_poster(
         image_bottom_limit = min(image_bottom_limit, qr_block_top - margin)
 
     draw.rectangle([0, 0, W, title_bar_h], fill=main_rgb)
-    draw.text((W / 2, title_bar_h / 2), poster_title, fill="white", font=font_title, anchor="mm")
+    draw.text((W / 2, title_bar_h / 2), "寻 宠 启 事", fill="white", font=font_title, anchor="mm")
 
     resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
     photo_y = title_bar_h + margin
@@ -680,7 +507,7 @@ def render_poster(
     canvas.paste(img, (int(img_x), int(img_y)))
 
     text_y = photo_y + img.size[1] + int(margin * 0.6) + photo_text_gap
-    name_text = ellipsize_text(draw, f"{name_prefix}：{name}", font_mid, text_width)
+    name_text = ellipsize_text(draw, f"名字：{name}", font_mid, text_width)
     name_bbox = draw.textbbox((0, text_y), name_text, font=font_mid)
     name_center_y = (name_bbox[1] + name_bbox[3]) / 2
     dot_cy = name_center_y
@@ -762,13 +589,7 @@ def render_poster(
         canvas.paste(qr, (int(qr_x), int(qr_y)))
 
     img_byte = io.BytesIO()
-    canvas.save(
-        img_byte,
-        format="JPEG",
-        quality=JPEG_QUALITY,
-        optimize=False,
-        subsampling=0,
-    )
+    canvas.save(img_byte, format="JPEG", quality=JPEG_QUALITY, optimize=True)
     data = img_byte.getvalue()
 
     del img, canvas, draw
@@ -778,106 +599,23 @@ def render_poster(
     return data
 
 
-st.title(APP_TITLE)
+st.title(f"🐾 {APP_TITLE}")
+
+st.caption("三步生成寻宠海报：①在左侧上传照片　②填写信息　③下载分享")
 
 if "first_run" not in st.session_state:
-    st.markdown(
-        """
-        <div class="mobile-only" style="background:#eef5ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;margin:6px 0 12px;color:#1b3a7a;font-weight:600;">
-          👈 手机用户请点击左上角箭头，展开侧边栏开始制作！
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.info("📱 手机用户：点击左上角的 **›** 箭头，展开左侧栏填写信息。")
     st.session_state["first_run"] = True
-    st.markdown(
-        """
-        <script>
-          (function() {
-            if (window.innerWidth > 768) { return; }
-            const sidebar = document.querySelector('section[data-testid="stSidebar"]');
-            if (sidebar) {
-              sidebar.setAttribute("aria-expanded", "false");
-              sidebar.style.transform = "translateX(-100%)";
-            }
-            const btn = document.querySelector('button[data-testid="stSidebarCollapse"]')
-              || document.querySelector('[data-testid="collapsedControl"] button')
-              || document.querySelector('button[kind="headerNoContext"]');
-            if (btn) { btn.click(); }
-          })();
-        </script>
-        """,
-        unsafe_allow_html=True,
-    )
-
-if "preview_notice" not in st.session_state:
-    st.session_state["preview_notice"] = False
 
 st.markdown(
     """
 <style>
 @media (max-width: 768px) {
   .block-container { padding: 1rem 0.8rem 2rem; }
-  section[data-testid="stSidebar"] { width: 85vw !important; max-width: 85vw !important; }
+  section[data-testid="stSidebar"] { width: 100% !important; }
   section[data-testid="stSidebar"] > div { padding: 0.5rem 0.75rem; }
   .stTextInput input, .stTextArea textarea, .stSelectbox select { font-size: 16px; }
   .stDownloadButton button { width: 100%; }
-}
-section[data-testid="stSidebar"] [data-testid="stRadio"] > div {
-  display: flex;
-  gap: 0.9rem;
-  margin-top: 0.25rem;
-}
-section[data-testid="stSidebar"] [data-testid="stRadio"] label {
-  flex: 1;
-  margin: 0.15rem 0;
-  border-radius: 999px;
-  padding: 0.65rem 0.9rem;
-  border: 2px solid rgba(30, 136, 229, 0.35);
-  color: var(--app-text);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  position: relative;
-}
-@media (max-width: 768px) {
-  section[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    color: #ffffff !important;
-  }
-  section[data-testid="stSidebar"] [data-testid="stRadio"] label span {
-    color: #ffffff !important;
-  }
-  section[data-testid="stSidebar"] [data-testid="stRadio"] label div,
-  section[data-testid="stSidebar"] [data-testid="stRadio"] label p,
-  section[data-testid="stSidebar"] [data-testid="stRadio"] label strong {
-    color: #ffffff !important;
-  }
-}
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
-  border-color: #1e88e5;
-}
-section[data-testid="stSidebar"] [data-testid="stRadio"] label input {
-  appearance: none;
-  -webkit-appearance: none;
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-section[data-testid="stSidebar"] [data-testid="stRadio"] label::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  border: 2px solid #000000;
-  border-radius: 50%;
-  background: #ffffff;
-  display: inline-block;
-  flex: 0 0 18px;
-}
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked)::before {
-  box-shadow: inset 0 0 0 4px #000000;
 }
 </style>
 """,
@@ -885,117 +623,46 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked
 )
 
 with st.sidebar:
-    mode_choice = st.radio("选择模式", ["🐶 寻宠启事", "👜 失物招领"])
-    is_lost_mode = mode_choice == "👜 失物招领"
-    name_label = "物品名称" if is_lost_mode else "宠物名字"
-    features_label = "物品特征" if is_lost_mode else "特征描述"
-    name_default = "黑色钱包" if is_lost_mode else "大宝"
-    features_default = "黑色皮夹，有身份证" if is_lost_mode else "左耳有缺口，穿红色衣服"
-    poster_title = "失 物 招 领" if is_lost_mode else "寻 宠 启 事"
-    name_prefix = "物品" if is_lost_mode else "名字"
-
-    st.divider()
     st.header("📍 使用场景")
-    scene_options = list(SCENE_CONFIG.keys())
-    default_scene = "手机长图 (社媒)"
-    default_index = scene_options.index(default_scene) if default_scene in scene_options else 0
-    scene_choice = st.selectbox("选择你要用在哪里", scene_options, index=default_index)
+    scene_choice = st.selectbox("选择你要用在哪里", list(SCENE_CONFIG.keys()))
     conf = SCENE_CONFIG[scene_choice]
 
     st.header("🎨 主题设置")
     theme_label = st.selectbox("主题色", list(THEME_COLORS.keys()))
     main_color = THEME_COLORS[theme_label]
 
-    pet_photo_label = "上传物品主图" if is_lost_mode else "上传宠物主图"
-    pet_photo = st.file_uploader(
-        pet_photo_label,
-        type=["jpg", "jpeg", "png"],
-        help=f"最大 {MAX_UPLOAD_MB}MB",
-    )
-    st.caption("如点击无反应，请允许浏览器访问照片/文件权限。")
-    st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
-    qr_code = st.file_uploader(
-        "上传微信二维码 (选填)",
-        type=["jpg", "jpeg", "png"],
-        help=f"最大 {MAX_UPLOAD_MB}MB",
-    )
-    st.caption("如点击无反应，请允许浏览器访问照片/文件权限。")
-    st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
-
     st.header("📝 填写内容")
-    name = st.text_input(name_label, name_default, max_chars=10, help="最多10个字")
-    phone = st.text_input("联系电话", "138-xxxx-xxxx", max_chars=20, help="最多20个字")
-    features = st.text_area(features_label, features_default, max_chars=200, help="最多200个字")
-    lost_label = "丢失详情" if is_lost_mode else "走失详情"
-    lost_default = "2026年1月20日，于XX小区北门附近丢失。" if is_lost_mode else "2026年1月20日，于XX小区北门附近走失。"
-    lost_info = st.text_area(lost_label, lost_default, max_chars=200, help="最多200个字")
-    reward = st.text_input("奖励金额 (选填)", "", max_chars=20, help="最多20个字")
-
-    preview_clicked = st.button("🎨 预览海报", width="stretch")
-    st.markdown(
-        """
-        <script>
-          (function() {
-            if (window.__previewCollapseInit) { return; }
-            window.__previewCollapseInit = true;
-            const collapseSidebar = () => {
-              const selectors = [
-                'button[data-testid="stSidebarCollapse"]',
-                '[data-testid="collapsedControl"] button',
-                'button[data-testid="stSidebarExpand"]',
-                '[data-testid="stSidebarExpand"]',
-                'button[kind="headerNoContext"]'
-              ];
-              for (const selector of selectors) {
-                const el = document.querySelector(selector);
-                if (el && el.offsetParent !== null) { el.click(); return true; }
-              }
-              const sidebar = document.querySelector('section[data-testid="stSidebar"]');
-              if (sidebar) {
-                sidebar.setAttribute("aria-expanded", "false");
-                sidebar.style.transform = "translateX(-100%)";
-              }
-              return false;
-            };
-            const bind = () => {
-              const btns = document.querySelectorAll("button");
-              for (const btn of btns) {
-                if (btn.textContent && btn.textContent.includes("预览海报")) {
-                  if (!btn.dataset.previewCollapseBound) {
-                    btn.dataset.previewCollapseBound = "1";
-                    btn.addEventListener("click", () => {
-                      if (window.innerWidth <= 768) {
-                        setTimeout(collapseSidebar, 50);
-                      }
-                    });
-                  }
-                  return true;
-                }
-              }
-              return false;
-            };
-            if (!bind()) {
-              const observer = new MutationObserver(() => {
-                if (bind()) { observer.disconnect(); }
-              });
-              observer.observe(document.body, { childList: true, subtree: true });
-              setTimeout(() => observer.disconnect(), 5000);
-            }
-          })();
-        </script>
-        """,
-        unsafe_allow_html=True,
+    name = st.text_input("宠物名字", "大宝", max_chars=10, help="最多10个字")
+    phone = st.text_input("联系电话", "138 1234 5678", max_chars=20, help="最多20个字")
+    features = st.text_area("特征描述", "左耳有缺口，穿红色衣服", max_chars=200, help="最多200个字")
+    lost_info = st.text_area("走失详情", "2026年1月20日，于XX小区北门附近走失。", max_chars=200, help="最多200个字")
+    reward = st.text_input(
+        "酬谢金额 (选填)", "", max_chars=20, placeholder="如 500，可留空", help="填了会显示在海报底部酬谢条"
     )
 
-pet_raw_bytes = validate_upload(pet_photo, "宠物主图", "pet_photo") or st.session_state.get("upload_bytes_pet_photo")
-qr_raw_bytes = validate_upload(qr_code, "微信二维码", "qr_code") or st.session_state.get("upload_bytes_qr_code")
-has_pet = bool(pet_photo) or bool(pet_raw_bytes)
+    st.header("🖼 上传图片")
+    pet_photo = st.file_uploader(
+        "宠物主图（必填）",
+        type=["jpg", "jpeg", "png"],
+        help=f"最大 {MAX_UPLOAD_MB}MB",
+    )
+    if pet_photo:
+        st.image(pet_photo, caption="✅ 已上传主图", width="stretch")
+    qr_code = st.file_uploader(
+        "微信二维码（选填）",
+        type=["jpg", "jpeg", "png"],
+        help=f"最大 {MAX_UPLOAD_MB}MB",
+    )
+    st.caption(f"单张图片最大 {MAX_UPLOAD_MB}MB")
+
+validate_upload(pet_photo, "宠物主图")
+validate_upload(qr_code, "微信二维码")
 
 bad_hits = {}
 for label, value in {
-    name_label: name,
+    "宠物名字": name,
     "联系电话": phone,
-    features_label: features,
+    "特征描述": features,
     "走失详情": lost_info,
     "奖励金额": reward,
 }.items():
@@ -1008,132 +675,32 @@ if bad_hits:
     st.error(f"内容包含违规词汇，请修改：{', '.join(words)}")
     st.stop()
 
-if preview_clicked:
-    if has_pet:
-        st.session_state["preview_notice"] = True
-    else:
-        st.info("正在生成中，请稍后。")
-
-if st.session_state["preview_notice"]:
-    if has_pet:
-        st.success("✅ 海报生成成功！请下滑查看预览并长按保存。")
-        st.markdown("[⬇️ 跳到预览](#preview)")
-        st.markdown("<script>window.location.hash='preview';</script>", unsafe_allow_html=True)
-        st.session_state["preview_notice"] = False
-
-if has_pet:
-    st.markdown('<div id="preview"></div>', unsafe_allow_html=True)
-    if preview_clicked:
-        with st.spinner("正在为您排版生成海报..."):
-            time.sleep(0.05)
-
-    pet_source = pet_raw_bytes or (pet_photo.getvalue() if pet_photo else None)
-    pet_bytes = compress_image_bytes(pet_source, max_width=conf["size"][0])
-    if qr_raw_bytes:
-        qr_bytes = compress_image_bytes(qr_raw_bytes, max_width=1000)
-    else:
-        qr_bytes = None
-    poster_bytes = render_poster(
-        scene_choice,
-        main_color,
-        poster_title,
-        name_prefix,
-        name,
-        phone,
-        features,
-        lost_info,
-        reward,
-        pet_bytes,
-        qr_bytes,
-    )
-
-    st.image(poster_bytes, use_container_width=True)
-    st.markdown(
-        """
-        <div class="mobile-tip" style="background-color: #f0f7ff; border-left: 5px solid #2196f3; padding: 12px 14px; border-radius: 8px; margin: 10px 0;">
-            <p style="color: #0d47a1; font-size: 0.9rem; margin: 0;">
-                <b>📱 手机保存小技巧：</b><br>
-                • <b>推荐：</b>直接<strong>长按上方海报</strong>，选择「存储到照片」。<br>
-                • 或者点击下方「发送海报」通过系统分享保存。
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    btn_label = "下载 A4 打印版" if "打印" in scene_choice else "下载海报图片"
-    left_btn, right_btn = st.columns(2)
-    with left_btn:
-        st.download_button(
-            btn_label,
-            data=poster_bytes,
-            file_name="Lost_Pet_Poster.jpg",
-            mime="image/jpeg",
-            use_container_width=True,
+if pet_photo:
+    with st.spinner("正在为您排版生成海报..."):
+        pet_bytes = compress_image_bytes(pet_photo.getvalue(), max_width=1000)
+        qr_bytes = compress_image_bytes(qr_code.getvalue(), max_width=1000) if qr_code else None
+        poster_bytes = render_poster(
+            scene_choice,
+            main_color,
+            name,
+            phone,
+            features,
+            lost_info,
+            reward,
+            pet_bytes,
+            qr_bytes,
         )
-    with right_btn:
-        poster_b64 = base64.b64encode(poster_bytes).decode("ascii")
-        components.html(
-            f"""
-            <div style="width:100%;">
-              <button id="shareBtn" style="width:100%;height:3em;border-radius:20px;border:0;background:#1E1E1E;color:#fff;font-size:0.95rem;cursor:pointer;">
-                发送海报
-              </button>
-            </div>
-            <script>
-              const btn = document.getElementById("shareBtn");
-              btn.addEventListener("click", async () => {{
-                try {{
-                  const dataUrl = "data:image/jpeg;base64,{poster_b64}";
-                  const res = await fetch(dataUrl);
-                  const blob = await res.blob();
-                  const file = new File([blob], "Lost_Pet_Poster.jpg", {{ type: "image/jpeg" }});
-                  if (navigator.canShare && navigator.canShare({{ files: [file] }})) {{
-                    await navigator.share({{ files: [file], title: "寻宠启示生成器" }});
-                  }} else if (navigator.share) {{
-                    await navigator.share({{ title: "寻宠启示生成器", url: dataUrl }});
-                  }} else {{
-                    alert("无法打开系统分享，请长按上方图片保存。");
-                  }}
-                }} catch (e) {{
-                  alert("无法打开系统分享，请长按上方图片保存。");
-                }}
-              }});
-            </script>
-            """,
-            height=54,
-        )
+
+    st.success("✅ 海报已生成。修改左侧任意内容会自动刷新，满意后点下方按钮下载。")
+    st.image(poster_bytes, width="stretch")
+    btn_label = "⬇️ 下载 A4 打印版" if "打印" in scene_choice else "⬇️ 下载海报图片"
+    st.download_button(
+        btn_label,
+        data=poster_bytes,
+        file_name="寻宠启事.jpg",
+        mime="image/jpeg",
+        type="primary",
+        width="stretch",
+    )
 else:
-    st.markdown(
-        """
-        <div class="landing-subtitle">
-          寻宠 / 寻物海报生成器
-        </div>
-        <style>
-          .landing-subtitle {
-            text-align: center;
-            margin: 12px 0 10px;
-            color: #333;
-            font-size: 1rem;
-            width: 100%;
-          }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.image(LOGO_URL, use_container_width=True)
-    col_a, col_b, col_c = st.columns(3)
-    with col_a:
-        st.markdown('<div style="text-align:center;">⚡️ **一键排版**</div>', unsafe_allow_html=True)
-    with col_b:
-        st.markdown('<div style="text-align:center;">🖨️ **高清画质**</div>', unsafe_allow_html=True)
-    with col_c:
-        st.markdown('<div style="text-align:center;">📱 **双模式支持**</div>', unsafe_allow_html=True)
-    st.markdown(
-        """
-        <div style="text-align:center; font-size:0.75rem; color:#888; margin:12px 0 4px; line-height:1.4;">
-          ©️2026<br />juejiangfm@gmail.com
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.info("👈 请在左侧上传宠物照片，海报会自动生成。")
